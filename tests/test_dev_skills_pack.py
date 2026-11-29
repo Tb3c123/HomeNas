@@ -1,4 +1,4 @@
-"""Verify the curated 79-skill Dev Team library (frontmatter, line cap, catalog sync & scripts)."""
+"""Verify the curated 80-skill Dev Team library (frontmatter, line cap, catalog sync & scripts)."""
 
 import importlib.util
 import pathlib
@@ -37,10 +37,11 @@ EXPECTED_SKILLS = {
     "python-pro", "fastapi-pro", "typescript-pro", "frontend-developer",
     "nodejs-backend-patterns", "golang-pro", "rust-pro", "java-pro", "csharp-pro",
     "flutter-expert", "react-native-architecture", "bash-pro",
-    # 7. Quality, Testing, Debugging & Security (10)
-    "code-review-excellence", "code-graph-rag", "tdd-orchestrator", "python-testing-patterns",
-    "e2e-testing-patterns", "debugging-strategies", "error-handling-patterns",
-    "security-auditor", "auth-implementation-patterns", "threat-modeling-expert",
+    # 7. Quality, Testing, Debugging & Security (11)
+    "code-review-excellence", "code-simplifier", "code-graph-rag", "tdd-orchestrator",
+    "python-testing-patterns", "e2e-testing-patterns", "debugging-strategies",
+    "error-handling-patterns", "security-auditor", "auth-implementation-patterns",
+    "threat-modeling-expert",
     # 8. DevOps, Cloud, Git & Observability (5)
     "deployment-engineer", "git-advanced-workflows", "github-actions-templates",
     "kubernetes-architect", "observability-engineer",
@@ -48,7 +49,7 @@ EXPECTED_SKILLS = {
 
 
 def test_dev_skills_pack_completeness_and_frontmatter():
-    assert len(EXPECTED_SKILLS) == 79
+    assert len(EXPECTED_SKILLS) == 80
     found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
     assert EXPECTED_SKILLS.issubset(found), f"Missing skills: {EXPECTED_SKILLS - found}"
 
