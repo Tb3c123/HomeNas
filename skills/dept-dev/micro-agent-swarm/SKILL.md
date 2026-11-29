@@ -14,4 +14,5 @@ description: Orchestrate the 11 Micro-Agents in dept-dev with Design Patterns, <
 - Communicate via compact Contract Files (`<= 60 lines`) and structured 3-5 line messages (`STATUS | FILE | ACTION`).
 - **Max Retry Loops:** `MAX_RETRY_LOOPS = 2` between Coder and QA/Reviewer. If still failing after 2 loops, mark card `blocked` on Kanboard and alert PO.
 - **Line-Cap Law:** Every file in the project MUST be `<= 150 lines` (verified via `python3 shared/tools/guardrails/pre_tool_guard.py --audit-repo .`).
+- **Promote-to-Package Law:** Never split flatly into `*_part2`/`*_extra`/`*_helpers2` or exceed 10 code files/dir. Group related modules into `<feature>/` folders using Facade/Strategy/Repository patterns, and show a compact Folder Tree (`<= 6` lines) in Action Plans.
 - **Low-Wear CI:** Run all tests and linters with `/tmp` RAM caches (`PYTEST_CACHE_DIR=/tmp/.pytest_cache`).

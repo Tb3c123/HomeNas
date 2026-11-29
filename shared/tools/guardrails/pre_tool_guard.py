@@ -16,6 +16,10 @@ import sys
 MAX_LINES = 150
 MAX_SKILL_LINES = 1000
 MAX_SKILL_BYTES = 65536
+MAX_CODE_FILES_PER_DIR = 10
+CODE_EXTS = {".py", ".sh", ".js", ".ts", ".jsx", ".tsx", ".css", ".go", ".rs", ".java", ".cs"}
+FLAT_SPLIT_SKIP_DIRS = {"tests", "test", "__tests__", "migrations", "scripts"}
+BAD_SPLIT_RE = re.compile(r"_(part\d+|extra|misc|helpers\d+|utils\d+)$", re.IGNORECASE)
 EXEMPT_NAMES = {
     "package-lock.json",
     "pnpm-lock.yaml",
@@ -76,8 +80,9 @@ def check_file_compliance(path: pathlib.Path) -> list[str]:
         errors.append(f"{path}: {len(lines)} lines exceeds cap of {cap} lines.")
     if extended and len(text.encode("utf-8")) > MAX_SKILL_BYTES:
         errors.append(f"{path}: exceeds {MAX_SKILL_BYTES} bytes cap for {path.name}.")
-    code_exts = {".py", ".sh", ".js", ".ts", ".jsx", ".tsx", ".css"}
-    if path.suffix in code_exts:
+    if path.suffix in CODE_EXTS:
+        if BAD_SPLIT_RE.search(path.stem):
+            errors.append(f"{path}: Anti-flat-split triggered; promote into a feature package folder.")
         for idx, line in enumerate(lines, start=1):
             if len(line) > 240 and line.count(";") >= 3:
                 errors.append(f"{path}:{idx}: Anti-bypass triggered (crammed line with >=3 ';').")
@@ -86,10 +91,17 @@ def check_file_compliance(path: pathlib.Path) -> list[str]:
 
 def audit_repository(root: pathlib.Path) -> list[str]:
     errors: list[str] = []
+    dir_counts: dict[pathlib.Path, int] = {}
     for item in sorted(root.rglob("*")):
         if any(part in SKIP_DIRS for part in item.parts) or item.is_symlink():
             continue
         errors.extend(check_file_compliance(item))
+        if item.is_file() and item.suffix in CODE_EXTS and item.name != "__init__.py":
+            if not any(part in FLAT_SPLIT_SKIP_DIRS for part in item.parent.parts):
+                dir_counts[item.parent] = dir_counts.get(item.parent, 0) + 1
+    for folder, count in sorted(dir_counts.items()):
+        if count > MAX_CODE_FILES_PER_DIR:
+            errors.append(f"{folder}: {count} code files exceeds {MAX_CODE_FILES_PER_DIR}; group into feature sub-packages.")
     return errors
 
 
@@ -116,6 +128,8 @@ def main() -> int:
     content = payload.get("CodeContent") or payload.get("ReplacementContent")
     target = payload.get("TargetFile")
     target_path = pathlib.Path(target) if target else None
+    if target_path and target_path.suffix in CODE_EXTS and BAD_SPLIT_RE.search(target_path.stem):
+        errs.append(f"Blocked write ({target_path.name}): Anti-flat-split triggered; use a feature package folder.")
     if isinstance(content, str) and (not target_path or target_path.name not in EXEMPT_NAMES):
         cap = MAX_SKILL_LINES if (target_path and _is_extended_markdown(target_path)) else MAX_LINES
         if len(content.splitlines()) > cap:
