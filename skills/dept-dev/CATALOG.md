@@ -1,6 +1,6 @@
-# Dev Team Skill Catalog (Lazy-Load Index — 80 Skills)
+# Dev Team Skill Catalog (Lazy-Load Index — 81 Skills)
 
-> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `<= 60 dòng`, `model: inherit`, tuyển chọn 100% không trùng lặp từ các kho MIT / Apache-2.0 tốt nhất (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`).
+> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `<= 60 dòng`, `model: inherit`, tuyển chọn 100% không trùng lặp từ các kho MIT / Apache-2.0 tốt nhất (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`).
 
 ## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (10 Skills)
 | Skill (`skills/dept-dev/<name>/SKILL.md`) | Trọng tâm |
@@ -90,11 +90,12 @@
 | `react-native-architecture` | Typed navigation, FlashList, offline sync, SecureStore |
 | `bash-pro` | Defensive Bash (`set -euo pipefail`), quoting, `trap` cleanup |
 
-## 7. Chất lượng, Kiểm thử, Debug & Bảo mật (11 Skills)
+## 7. Chất lượng, Kiểm thử, Debug & Bảo mật (12 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
 | `code-review-excellence` | Review theo mức độ Blocking/Important/Minor & refactor sạch |
 | `code-simplifier` | Làm gọn `git diff` sau khi pass test, diệt dead code (`ruff`/`vulture`/`knip`/`biome`) |
+| `ponytail` | Tư duy YAGNI trước khi viết (Thang 6 bậc Reuse/Stdlib/Native, `shortcut:`, báo rủi ro) |
 | `code-graph-rag` | Phân tích AST/Call-Graph đa ngôn ngữ qua `mcp-code-graph-rag` (SQLite, không Memgraph) |
 | `tdd-orchestrator` | TDD Red-Green-Refactor & bounded retry loops |
 | `python-testing-patterns` | `pytest`, fixtures, fakes, cache `/tmp` |
