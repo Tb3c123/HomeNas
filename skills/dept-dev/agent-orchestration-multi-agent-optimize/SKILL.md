@@ -18,3 +18,7 @@ metadata:
 3. **Bounded Retry Loops:** Enforce hard ceilings (`MAX_RETRY_LOOPS = 2`) between implementer and verifier; escalate to human PO with diagnostic summary on failure.
 4. **Parallelize Independent Work Only:** Run independent read/research or isolated Git-worktree tasks in parallel; serialize shared-file edits to avoid merge conflicts.
 5. **Human-in-the-Loop Gates:** Require explicit human approval before destructive writes, external deployments, or cross-provider subscription actions.
+6. **State-to-Disk & 10-Step Checkpoint/Replay (`shared/tools/run_state/cli.py`):**
+   - Offload raw outputs/logs (`> 30` lines) via `artifact` to `.state/runs/<run_id>/artifacts/` and keep only the short `ref` ID in context.
+   - Record each completed step in `run.jsonl` (`step`); on crash, run `resume` to continue from the last completed step without redoing finished work.
+   - Every **10 steps** (`checkpoint_due: true`), use a cheap model (`flash` / `flash_lite`) to write a `<= 40`-line `checkpoint` summary and reset/reload cleanly to keep a flat context window.
