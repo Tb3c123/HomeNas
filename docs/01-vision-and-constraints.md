@@ -14,9 +14,9 @@
 - **Self-Learning Mechanism:** Kế thừa mô hình Closed Learning Loop từ **Hermes Agent** (`MEMORY.md`, `USER.md`, `skills/`) nhưng triển khai thuần bằng **AGY Skills + Local Memory** bên trong `agy`.
 
 ## 3. Ràng buộc cứng (Hard Constraints)
-1. **Tuân thủ tuyệt đối ToS Antigravity (Section 6):**
-   - Không bọc `agy` / `agy -p` bên trong agent hay ứng dụng bên thứ 3 bằng tài khoản OAuth cá nhân.
-   - Không trích xuất OAuth token, không xoay vòng tài khoản, không script tự động poll `/usage`.
+1. **Tuân thủ tuyệt đối ToS Antigravity (Section 6 — Bản 12/2026):**
+   - Được phép chạy `agy` nguyên bản qua giao diện chính thức (`agy -p` headless, `agy acp`, gọi như tool/subagent từ harness khác, hoặc custom skills/MCP/hooks).
+   - Không trích xuất/proxy OAuth token (`oauth-personal`) vào phần mềm ngoài (vd: OpenClaw), không sửa/lách harness, không xoay vòng/chia sẻ tài khoản, không retry vô hạn khi gặp `429`.
    - Tận dụng tính năng chính thống: `agy` CLI, AGY Skills, MCP Servers cục bộ.
    - Tác vụ giám sát 24/7 chạy bằng script deterministic (Bash/Python); chỉ dùng `GEMINI_API_KEY` riêng nếu cần AI chạy nền không có người kích hoạt.
 2. **Kiểm soát chặt chẽ Quota Token:**
