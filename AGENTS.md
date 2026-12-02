@@ -30,6 +30,7 @@ Tệp này định hướng mọi phiên chat `agy` mở tại `/mnt/disk1/Works
 3. **Bảo vệ SSD NVMe 256GB:** Chạy test/lint với `PYTHONDONTWRITEBYTECODE=1` và cache trên `/tmp` (RAM).
 4. **Tự học Hermes Minh bạch (Verified Learning Toast):** Khi phát hiện bài học/workaround mới, Agent BẮT BUỘC gọi CLI `python3 -m shared.tools.memory_manager.cli <add|patch|remove> --dept <dept> ...` (tự lưu lịch sử nén/xóa vào `memory/ARCHIVE.jsonl`) và **in nguyên dòng badge `💾 Memory [<dept>] ➕/✏️ ...` ngay dưới Inline Receipt**.
 5. **Tuân thủ ToS Antigravity (Section 6 — Bản 12/2026):** Được phép gọi `agy` nguyên bản qua giao diện hỗ trợ (`agy -p` headless, `agy acp`, subagent/CI cố định) và điều phối đa role/đa project qua `shared/tools/agy_dispatch/cli.py` (`AGY_DISPATCH_DEPTH <= 2`, ưu tiên `0-Token > flash > main`); TUYỆT ĐỐI KHÔNG trích xuất/proxy OAuth token cá nhân vào wrapper ngoài, không xoay vòng tài khoản, không retry vô hạn khi gặp 429.
+6. **Chống tràn Context & Auto-Rollover:** Khi một conversation chạm **~10 lượt nặng / xong 1 Track** (cảnh báo vàng: `>= 80 steps` hoặc `>= 3 MB`) và bắt buộc ở **ngưỡng đỏ (`>= 150 steps` hoặc `>= 5 MB`)**, Agent tự chạy `run_state checkpoint` (nén `<= 40` dòng ra `.state/runs/<role>/checkpoint.md`) và **tự in sẵn Rollover Prompt copy 1 chạm** đề xuất PO mở New Chat mới, rồi xóa phiên cũ.
 
 ## 4. Quy tắc Thực thi Mượt: Đọc & Điều phối Tự động — Lập Kế hoạch trước khi Thêm/Xóa/Sửa Hệ thống
 - **Tự chạy mượt 100% trong 1 lượt (KHÔNG dừng hỏi Action Plan, KHÔNG in lệnh shell bắt PO chạy):**
