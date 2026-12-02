@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ckpt.add_argument("--summary", required=True)
     p_ckpt.add_argument("--pending", nargs="*", default=[])
     p_ckpt.add_argument("--refs", nargs="*", default=[])
-    p_ckpt.add_argument("--recap-model", default="flash")
+    p_ckpt.add_argument("--recap-model", default="gemini-4-hydrogen")
 
     p_res = sub.add_parser("resume")
     p_res.add_argument("--run-id", required=True)

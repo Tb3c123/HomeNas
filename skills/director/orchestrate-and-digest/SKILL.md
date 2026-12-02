@@ -39,5 +39,5 @@ Khi PO nhắn trong `Main` yêu cầu tạo/khởi động dự án phần mềm
 
 ## 6. Điều phối Trực tiếp Đa Role / Đa Project (`agy_dispatch` — Tùy chọn Không Copy-Paste)
 - Với tác vụ **đọc / kiểm tra / review / research** chéo role (kể cả sang dự án con như `HomeManager`, `OracleAgent`...), `Main` có thể gọi trực tiếp:
-  `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role <role> --task-id <id> --model flash --prompt "<task>"` (hoặc `batch` tối đa 2 worker song song, `--async` cho tác vụ > 2 phút).
+  `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role <role> --task-id <id> --tier light --prompt "<task>"` (mặc định `gemini-4-hydrogen` mức `low`; dùng `--tier balanced` cho `medium`, **không dùng `high`**; hỗ trợ `batch` tối đa 2 worker song song, `--async` cho việc > 2 phút).
 - Chỉ nhận lại **Compact Receipt `<= 5` dòng** (raw output tự lưu vào `.state/runs/`), không bao giờ polling bằng LLM. Tác vụ sửa/deploy vẫn trình Action Plan 1 lần chờ PO duyệt.

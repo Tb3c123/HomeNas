@@ -14,6 +14,12 @@ DEPTH_ENV_VAR = "AGY_DISPATCH_DEPTH"
 MAX_HOP_DEPTH = 2
 DEFAULT_TIMEOUT_SEC = 180
 DEFAULT_MAX_WORKERS = 2
+ALLOWED_EFFORTS = ("low", "medium")
+TIER_PRESETS: dict[str, tuple[str, str]] = {
+    "light": ("gemini-4-hydrogen", "low"),
+    "balanced": ("gemini-4-hydrogen", "medium"),
+    "deep": ("gemini-4-neon", "medium"),
+}
 
 
 def _current_depth(env: dict[str, str] | None = None) -> int:
@@ -34,9 +40,7 @@ def _build_prompt(project_name: str, role: str, task_id: str, prompt: str) -> st
 
 def _summarize_output(raw: str, max_lines: int = 3) -> str:
     lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
-    if not lines:
-        return "(no output)"
-    return " | ".join(lines[:max_lines])[:240]
+    return " | ".join(lines[:max_lines])[:240] if lines else "(no output)"
 
 
 def _is_rate_limited(stdout: str, stderr: str) -> bool:
@@ -44,11 +48,21 @@ def _is_rate_limited(stdout: str, stderr: str) -> bool:
     return "429" in blob or "rate limit" in blob or "resource_exhausted" in blob
 
 
-def _build_cmd(agy_bin: str, proj_name: str, role: str, task_id: str, prompt: str, model: str | None) -> list[str]:
-    cmd = [agy_bin, "-p", _build_prompt(proj_name, role, task_id, prompt)]
-    if model:
-        cmd.extend(["--model", model])
-    return cmd
+def _resolve_model_effort(model: str | None, effort: str | None, tier: str = "light") -> tuple[str, str]:
+    base_model, base_effort = TIER_PRESETS.get(tier, TIER_PRESETS["light"])
+    chosen_model = model or base_model
+    chosen_effort = (effort or base_effort).strip().lower()
+    if chosen_effort not in ALLOWED_EFFORTS:
+        chosen_effort = "medium"
+    return chosen_model, chosen_effort
+
+
+def _build_cmd(
+    agy_bin: str, proj_name: str, role: str, task_id: str, prompt: str,
+    model: str | None, effort: str | None = None, tier: str = "light",
+) -> list[str]:
+    m, eff = _resolve_model_effort(model, effort, tier)
+    return [agy_bin, "-p", _build_prompt(proj_name, role, task_id, prompt), "--model", m, "--effort", eff]
 
 
 def _blocked_reply(project: str, role: str) -> dict[str, Any]:
@@ -62,8 +76,8 @@ def _blocked_reply(project: str, role: str) -> dict[str, Any]:
 
 def dispatch_call(
     project: str, role: str, prompt: str, task_id: str = "adhoc", model: str | None = None,
-    timeout: int = DEFAULT_TIMEOUT_SEC, workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT,
-    runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
+    effort: str | None = None, tier: str = "light", timeout: int = DEFAULT_TIMEOUT_SEC,
+    workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT, runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
 ) -> dict[str, Any]:
     depth = _current_depth()
     if depth >= MAX_HOP_DEPTH:
@@ -72,7 +86,7 @@ def dispatch_call(
     proj = resolve_project(project, workspace_root=workspace_root)
     proj_dir = pathlib.Path(proj["dir"])
     state_base = runs_dir or (proj_dir / DEFAULT_RUNS_DIR)
-    cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model)
+    cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model, effort, tier)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
 
     try:
@@ -104,6 +118,7 @@ def dispatch_batch(
         return dispatch_call(
             project=str(job["project"]), role=str(job["role"]), prompt=str(job["prompt"]),
             task_id=str(job.get("task_id", "batch")), model=job.get("model"),
+            effort=job.get("effort"), tier=str(job.get("tier", "light")),
             timeout=int(job.get("timeout", DEFAULT_TIMEOUT_SEC)),
             workspace_root=workspace_root, runs_dir=runs_dir, agy_bin=agy_bin,
         )
@@ -114,7 +129,8 @@ def dispatch_batch(
 
 def dispatch_async(
     project: str, role: str, prompt: str, task_id: str = "async", model: str | None = None,
-    workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT, runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
+    effort: str | None = None, tier: str = "light", workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT,
+    runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
 ) -> dict[str, Any]:
     depth = _current_depth()
     if depth >= MAX_HOP_DEPTH:
@@ -125,7 +141,7 @@ def dispatch_async(
     out_dir = state_base / task_id / "artifacts"
     out_dir.mkdir(parents=True, exist_ok=True)
     log_file = out_dir / f"{role}-async.txt"
-    cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model)
+    cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model, effort, tier)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
     with log_file.open("w", encoding="utf-8") as fp:
         proc = subprocess.Popen(cmd, cwd=str(proj_dir), env=env, stdout=fp, stderr=subprocess.STDOUT, start_new_session=True)

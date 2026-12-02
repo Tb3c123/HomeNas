@@ -42,11 +42,10 @@ class RunStateTests(unittest.TestCase):
                 next_step=11,
                 pending=["Implement UI", "Run E2E"],
                 refs=["sprint-9/artifacts/test.txt"],
-                recap_model="flash",
                 base_dir=base,
             )
             self.assertEqual(ckpt["next_step"], 11)
-            self.assertEqual(ckpt["recap_model"], "flash")
+            self.assertEqual(ckpt["recap_model"], "gemini-4-hydrogen")
             self.assertTrue((base / "sprint-9" / "checkpoint.md").is_file())
 
             append_step("sprint-9", 11, "build-ui", ref="sprint-9/artifacts/ui.txt", base_dir=base)

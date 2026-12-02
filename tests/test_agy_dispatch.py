@@ -30,7 +30,8 @@ def _make_fake_agy(tmp_dir: pathlib.Path) -> str:
         "    sys.exit(1)\n"
         "cwd = pathlib.Path.cwd().name\n"
         "depth = os.environ.get('AGY_DISPATCH_DEPTH', '0')\n"
-        "print(f'OK from {cwd} depth={depth}')\n"
+        "args = ' '.join(sys.argv[3:])\n"
+        "print(f'OK from {cwd} depth={depth} {args}')\n"
         "print('Second detail line')\n",
         encoding="utf-8",
     )
@@ -60,10 +61,13 @@ class AgyDispatchTests(unittest.TestCase):
 
             res = dispatch_call("homemanager", "dev-refactor", "Audit module X", task_id="t9", workspace_root=ws, agy_bin=fake_agy)
             self.assertEqual(res["status"], "DONE")
-            self.assertIn("OK from HomeManager depth=1", res["summary"])
+            self.assertIn("OK from HomeManager depth=1 --model gemini-4-hydrogen --effort low", res["summary"])
             self.assertIn("homemanager:dev-refactor", res["receipt"])
             full = read_artifact(res["ref"], base_dir=ws / "HomeManager" / ".state" / "runs")
             self.assertIn("Second detail line", full)
+
+            capped = dispatch_call("homemanager", "dev-refactor", "Deep check", effort="high", tier="deep", workspace_root=ws, agy_bin=fake_agy)
+            self.assertIn("--model gemini-4-neon --effort medium", capped["summary"])
 
     def test_depth_guard_blocks_recursive_loops_and_429_fails_fast(self) -> None:
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:

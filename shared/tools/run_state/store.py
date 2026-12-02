@@ -78,7 +78,7 @@ def save_checkpoint(
     next_step: int,
     pending: list[str] | None = None,
     refs: list[str] | None = None,
-    recap_model: str = "flash",
+    recap_model: str = "gemini-4-hydrogen",
     base_dir: pathlib.Path = DEFAULT_RUNS_DIR,
 ) -> dict[str, Any]:
     rdir = _run_dir(run_id, base_dir)

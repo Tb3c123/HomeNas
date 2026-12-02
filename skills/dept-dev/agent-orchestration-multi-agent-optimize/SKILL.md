@@ -21,4 +21,4 @@ metadata:
 6. **State-to-Disk & 10-Step Checkpoint/Replay (`shared/tools/run_state/cli.py`):**
    - Offload raw outputs/logs (`> 30` lines) via `artifact` to `.state/runs/<run_id>/artifacts/` and keep only the short `ref` ID in context.
    - Record each completed step in `run.jsonl` (`step`); on crash, run `resume` to continue from the last completed step without redoing finished work.
-   - Every **10 steps** (`checkpoint_due: true`), use a cheap model (`flash` / `flash_lite`) to write a `<= 40`-line `checkpoint` summary and reset/reload cleanly to keep a flat context window.
+   - Every **10 steps** (`checkpoint_due: true`), use a lightweight model (`gemini-4-hydrogen`, `--effort low`, never `high`) to write a `<= 40`-line `checkpoint` summary and reset/reload cleanly to keep a flat context window.

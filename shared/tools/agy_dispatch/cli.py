@@ -35,11 +35,13 @@ def main(argv: list[str] | None = None) -> int:
     p_call.add_argument("--prompt", required=True)
     p_call.add_argument("--task-id", default="adhoc")
     p_call.add_argument("--model", default=None)
+    p_call.add_argument("--effort", choices=["low", "medium"], default=None)
+    p_call.add_argument("--tier", choices=["light", "balanced", "deep"], default="light")
     p_call.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SEC)
     p_call.add_argument("--async", action="store_true", dest="run_async")
 
     p_batch = sub.add_parser("batch")
-    p_batch.add_argument("--jobs-file", required=True, help="JSON list of {project, role, prompt, task_id?, model?}")
+    p_batch.add_argument("--jobs-file", required=True, help="JSON list of {project, role, prompt, task_id?, model?, effort?, tier?}")
     p_batch.add_argument("--max-workers", type=int, default=DEFAULT_MAX_WORKERS)
 
     args = parser.parse_args(argv)
@@ -51,7 +53,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "call":
         fn = dispatch_async if args.run_async else dispatch_call
-        kwargs = {"project": args.project, "role": args.role, "prompt": args.prompt, "task_id": args.task_id, "model": args.model, "workspace_root": ws, "agy_bin": args.agy_bin}
+        kwargs = {
+            "project": args.project, "role": args.role, "prompt": args.prompt, "task_id": args.task_id,
+            "model": args.model, "effort": args.effort, "tier": args.tier, "workspace_root": ws, "agy_bin": args.agy_bin,
+        }
         if not args.run_async:
             kwargs["timeout"] = args.timeout
         res = fn(**kwargs)
