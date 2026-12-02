@@ -36,3 +36,8 @@ Khi PO nhắn trong `Main` yêu cầu tạo/khởi động dự án phần mềm
 - **TUYỆT ĐỐI KHÔNG giao cho `Liam` trong `HomeNas` và KHÔNG dừng lại hỏi Action Plan**.
 - Tự chạy ngầm ngay: `docker exec homenas-watchdog python3 -m shared.tools.project_loader.scaffold --name "<TenDuAn>" --summary "<MoTa>"`.
 - Chỉ hiển thị ra màn hình **Hướng dẫn 2 bước mở dự án trên giao diện + Khung Prompt Khởi động copy 1 chạm** do tool xuất ra.
+
+## 6. Điều phối Trực tiếp Đa Role / Đa Project (`agy_dispatch` — Tùy chọn Không Copy-Paste)
+- Với tác vụ **đọc / kiểm tra / review / research** chéo role (kể cả sang dự án con như `HomeManager`, `OracleAgent`...), `Main` có thể gọi trực tiếp:
+  `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role <role> --task-id <id> --model flash --prompt "<task>"` (hoặc `batch` tối đa 2 worker song song, `--async` cho tác vụ > 2 phút).
+- Chỉ nhận lại **Compact Receipt `<= 5` dòng** (raw output tự lưu vào `.state/runs/`), không bao giờ polling bằng LLM. Tác vụ sửa/deploy vẫn trình Action Plan 1 lần chờ PO duyệt.

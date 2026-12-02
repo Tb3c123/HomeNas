@@ -29,7 +29,7 @@ Tệp này định hướng mọi phiên chat `agy` mở tại `/mnt/disk1/Works
 2. **Trần cứng Toàn Dự Án:** Mọi file (code, docs, test, script, CSS) đều **≤ 150 dòng** (trừ lockfile cài đặt & `SKILL.md` nguồn ngoài ≤ 1000 dòng), chống lách luật nén dòng `;`. Kiểm tra bằng `PYTHONDONTWRITEBYTECODE=1 python3 shared/tools/guardrails/pre_tool_guard.py --audit-repo .`.
 3. **Bảo vệ SSD NVMe 256GB:** Chạy test/lint với `PYTHONDONTWRITEBYTECODE=1` và cache trên `/tmp` (RAM).
 4. **Tự học Hermes Minh bạch (Verified Learning Toast):** Khi phát hiện bài học/workaround mới, Agent BẮT BUỘC gọi CLI `python3 -m shared.tools.memory_manager.cli <add|patch|remove> --dept <dept> ...` (tự lưu lịch sử nén/xóa vào `memory/ARCHIVE.jsonl`) và **in nguyên dòng badge `💾 Memory [<dept>] ➕/✏️ ...` ngay dưới Inline Receipt**.
-5. **Tuân thủ ToS Antigravity (Section 6 — Bản 12/2026):** Được phép gọi `agy` nguyên bản qua giao diện hỗ trợ (`agy -p` headless, `agy acp`, subagent/CI cố định); TUYỆT ĐỐI KHÔNG trích xuất/proxy OAuth token cá nhân vào wrapper ngoài, không xoay vòng tài khoản, không retry vô hạn khi gặp 429.
+5. **Tuân thủ ToS Antigravity (Section 6 — Bản 12/2026):** Được phép gọi `agy` nguyên bản qua giao diện hỗ trợ (`agy -p` headless, `agy acp`, subagent/CI cố định) và điều phối đa role/đa project qua `shared/tools/agy_dispatch/cli.py` (`AGY_DISPATCH_DEPTH <= 2`, ưu tiên `0-Token > flash > main`); TUYỆT ĐỐI KHÔNG trích xuất/proxy OAuth token cá nhân vào wrapper ngoài, không xoay vòng tài khoản, không retry vô hạn khi gặp 429.
 
 ## 4. Quy tắc Thực thi Mượt: Đọc & Điều phối Tự động — Lập Kế hoạch trước khi Thêm/Xóa/Sửa Hệ thống
 - **Tự chạy mượt 100% trong 1 lượt (KHÔNG dừng hỏi Action Plan, KHÔNG in lệnh shell bắt PO chạy):**
