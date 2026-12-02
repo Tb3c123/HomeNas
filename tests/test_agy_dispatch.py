@@ -1,6 +1,5 @@
 """Unit Tests for Cross-Role & Cross-Project agy_dispatch (registry, depth, 429, batch, async)."""
 
-import json
 import os
 import pathlib
 import stat
@@ -104,6 +103,38 @@ class AgyDispatchTests(unittest.TestCase):
                     break
                 time.sleep(0.05)
             self.assertIn("OK from HomeNas", log_path.read_text(encoding="utf-8"))
+
+    def test_resumes_existing_ui_conversation_and_guards_busy(self) -> None:
+        from shared.tools.agy_dispatch.conversations import parse_conversations_list
+
+        sample = (
+            "ID                                    SIZE      MODIFIED          STATUS  TITLE\n"
+            "7d30a6ae-0fb3-4706-9cc1-a1849f0ed69b  1.5 MB    2026-12-02 06:51  idle    [HomeManager] Lead\n"
+            "d4f49beb-f68e-4081-afb8-04d6a5b07f50  1.0 MB    2026-12-02 07:13  running [HomeNas] Dept-Media\n"
+        )
+        rows = parse_conversations_list(sample)
+        self.assertEqual(len(rows), 2)
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            ws = pathlib.Path(tmp)
+            _seed_workspace(ws)
+            fake_agy = ws / "fake_conv_agy.py"
+            fake_agy.write_text(
+                "#!/usr/bin/env python3\nimport sys\n"
+                "if sys.argv[1:3] == ['conversations', 'list']:\n"
+                f"    print({sample!r}); sys.exit(0)\n"
+                "print('ARGS=' + ' '.join(sys.argv[1:]))\n",
+                encoding="utf-8",
+            )
+            fake_agy.chmod(fake_agy.stat().st_mode | stat.S_IEXEC)
+            res = dispatch_call("homemanager", "lead", "Sync status", workspace_root=ws, agy_bin=str(fake_agy))
+            self.assertEqual(res["status"], "DONE")
+            self.assertEqual(res["conversation_id"], "7d30a6ae-0fb3-4706-9cc1-a1849f0ed69b")
+            self.assertIn("-r 7d30a6ae-0fb3-4706-9cc1-a1849f0ed69b -p", res["summary"])
+            busy = dispatch_call("homenas", "dept-media", "Check queue", workspace_root=ws, agy_bin=str(fake_agy))
+            self.assertEqual(busy["status"], "BUSY")
+            fresh = dispatch_call("homemanager", "lead", "Fresh", new_session=True, workspace_root=ws, agy_bin=str(fake_agy))
+            self.assertIsNone(fresh["conversation_id"])
+            self.assertNotIn("-r ", fresh["summary"])
 
 
 if __name__ == "__main__":

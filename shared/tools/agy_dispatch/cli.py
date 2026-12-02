@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     p_call.add_argument("--effort", choices=["low", "medium"], default=None)
     p_call.add_argument("--tier", choices=["light", "balanced", "deep"], default="light")
     p_call.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SEC)
+    p_call.add_argument("--conversation-id", default=None)
+    p_call.add_argument("--new-session", action="store_true")
     p_call.add_argument("--async", action="store_true", dest="run_async")
 
     p_batch = sub.add_parser("batch")
@@ -56,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         kwargs = {
             "project": args.project, "role": args.role, "prompt": args.prompt, "task_id": args.task_id,
             "model": args.model, "effort": args.effort, "tier": args.tier, "workspace_root": ws, "agy_bin": args.agy_bin,
+            "conversation_id": args.conversation_id, "new_session": args.new_session,
         }
         if not args.run_async:
             kwargs["timeout"] = args.timeout

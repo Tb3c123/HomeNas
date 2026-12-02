@@ -1,12 +1,13 @@
 """Ephemeral agy -p Runner with Depth Guard, 429 Fail-Fast, Parallel Batch & State-to-Disk."""
 
-from concurrent.futures import ThreadPoolExecutor
 import os
 import pathlib
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
+from shared.tools.agy_dispatch.conversations import pick_conversation
 from shared.tools.agy_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
 from shared.tools.run_state.store import DEFAULT_RUNS_DIR, append_step, save_artifact
 
@@ -23,9 +24,8 @@ TIER_PRESETS: dict[str, tuple[str, str]] = {
 
 
 def _current_depth(env: dict[str, str] | None = None) -> int:
-    source = env if env is not None else os.environ
     try:
-        return int(source.get(DEPTH_ENV_VAR, "0"))
+        return int((env if env is not None else os.environ).get(DEPTH_ENV_VAR, "0"))
     except ValueError:
         return 0
 
@@ -50,45 +50,41 @@ def _is_rate_limited(stdout: str, stderr: str) -> bool:
 
 def _resolve_model_effort(model: str | None, effort: str | None, tier: str = "light") -> tuple[str, str]:
     base_model, base_effort = TIER_PRESETS.get(tier, TIER_PRESETS["light"])
-    chosen_model = model or base_model
     chosen_effort = (effort or base_effort).strip().lower()
-    if chosen_effort not in ALLOWED_EFFORTS:
-        chosen_effort = "medium"
-    return chosen_model, chosen_effort
+    return (model or base_model), (chosen_effort if chosen_effort in ALLOWED_EFFORTS else "medium")
 
 
 def _build_cmd(
     agy_bin: str, proj_name: str, role: str, task_id: str, prompt: str,
-    model: str | None, effort: str | None = None, tier: str = "light",
+    model: str | None, effort: str | None = None, tier: str = "light", conversation_id: str | None = None,
 ) -> list[str]:
     m, eff = _resolve_model_effort(model, effort, tier)
-    return [agy_bin, "-p", _build_prompt(proj_name, role, task_id, prompt), "--model", m, "--effort", eff]
+    prefix = [agy_bin, "-r", conversation_id] if conversation_id else [agy_bin]
+    return [*prefix, "-p", _build_prompt(proj_name, role, task_id, prompt), "--model", m, "--effort", eff]
 
 
 def _blocked_reply(project: str, role: str) -> dict[str, Any]:
     msg = f"Max hop depth ({MAX_HOP_DEPTH}) reached; refusing recursive dispatch."
-    return {
-        "status": "BLOCKED", "project": project, "role": role,
-        "summary": msg, "ref": None,
-        "receipt": f"[❌ BLOCKED | {project}:{role}] Max hop depth ({MAX_HOP_DEPTH}) reached.",
-    }
+    return {"status": "BLOCKED", "project": project, "role": role, "summary": msg, "ref": None, "receipt": f"[❌ BLOCKED | {project}:{role}] {msg}"}
 
 
 def dispatch_call(
     project: str, role: str, prompt: str, task_id: str = "adhoc", model: str | None = None,
     effort: str | None = None, tier: str = "light", timeout: int = DEFAULT_TIMEOUT_SEC,
     workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT, runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
+    conversation_id: str | None = None, new_session: bool = False,
 ) -> dict[str, Any]:
     depth = _current_depth()
     if depth >= MAX_HOP_DEPTH:
         return _blocked_reply(project, role)
-
     proj = resolve_project(project, workspace_root=workspace_root)
+    cid, busy = pick_conversation(proj, role, agy_bin, conversation_id, new_session)
+    if busy:
+        return busy
     proj_dir = pathlib.Path(proj["dir"])
     state_base = runs_dir or (proj_dir / DEFAULT_RUNS_DIR)
-    cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model, effort, tier)
+    cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model, effort, tier, cid)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
-
     try:
         proc = subprocess.run(cmd, cwd=str(proj_dir), env=env, text=True, capture_output=True, timeout=timeout, check=False)
         raw_out = (proc.stdout or "") + (f"\n[STDERR]\n{proc.stderr}" if proc.stderr else "")
@@ -100,12 +96,10 @@ def dispatch_call(
             status, summary = "FAILED", _summarize_output(proc.stderr or proc.stdout or f"exit={proc.returncode}")
     except subprocess.TimeoutExpired as exc:
         status, raw_out, summary = "TIMEOUT", f"Timeout after {timeout}s: {exc}", f"Timed out after {timeout}s (fail-fast)."
-
     art = save_artifact(task_id, f"{role}-{int(time.time())}", raw_out, base_dir=state_base)
     append_step(task_id, step=depth + 1, action=f"dispatch:{proj['id']}:{role}", status=status.lower(), ref=art["ref"], note=summary, base_dir=state_base)
     icon = {"DONE": "✅", "RATE_LIMITED": "⏳", "TIMEOUT": "⏱️"}.get(status, "❌")
-    receipt = f"[{icon} {status} | {proj['id']}:{role} | {task_id}] {summary} (ref: {art['ref']})"
-    return {"status": status, "project": proj["id"], "role": role, "summary": summary, "ref": art["ref"], "receipt": receipt}
+    return {"status": status, "project": proj["id"], "role": role, "conversation_id": cid, "summary": summary, "ref": art["ref"], "receipt": f"[{icon} {status} | {proj['id']}:{role} | {task_id}] {summary} (ref: {art['ref']})"}
 
 
 def dispatch_batch(
@@ -113,7 +107,6 @@ def dispatch_batch(
     workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT, runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
 ) -> list[dict[str, Any]]:
     capped = max(1, min(max_workers, DEFAULT_MAX_WORKERS))
-
     def _run_one(job: dict[str, Any]) -> dict[str, Any]:
         return dispatch_call(
             project=str(job["project"]), role=str(job["role"]), prompt=str(job["prompt"]),
@@ -121,8 +114,8 @@ def dispatch_batch(
             effort=job.get("effort"), tier=str(job.get("tier", "light")),
             timeout=int(job.get("timeout", DEFAULT_TIMEOUT_SEC)),
             workspace_root=workspace_root, runs_dir=runs_dir, agy_bin=agy_bin,
+            conversation_id=job.get("conversation_id"), new_session=bool(job.get("new_session", False)),
         )
-
     with ThreadPoolExecutor(max_workers=capped) as pool:
         return list(pool.map(_run_one, jobs))
 
@@ -131,20 +124,24 @@ def dispatch_async(
     project: str, role: str, prompt: str, task_id: str = "async", model: str | None = None,
     effort: str | None = None, tier: str = "light", workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT,
     runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
+    conversation_id: str | None = None, new_session: bool = False,
 ) -> dict[str, Any]:
     depth = _current_depth()
     if depth >= MAX_HOP_DEPTH:
         return _blocked_reply(project, role)
     proj = resolve_project(project, workspace_root=workspace_root)
+    cid, busy = pick_conversation(proj, role, agy_bin, conversation_id, new_session)
+    if busy:
+        return busy
     proj_dir = pathlib.Path(proj["dir"])
     state_base = runs_dir or (proj_dir / DEFAULT_RUNS_DIR)
     out_dir = state_base / task_id / "artifacts"
     out_dir.mkdir(parents=True, exist_ok=True)
     log_file = out_dir / f"{role}-async.txt"
-    cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model, effort, tier)
+    cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model, effort, tier, cid)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
     with log_file.open("w", encoding="utf-8") as fp:
         proc = subprocess.Popen(cmd, cwd=str(proj_dir), env=env, stdout=fp, stderr=subprocess.STDOUT, start_new_session=True)
     ref = f"{task_id}/artifacts/{log_file.name}"
     append_step(task_id, step=depth + 1, action=f"async:{proj['id']}:{role}", status="queued", ref=ref, note=f"pid={proc.pid}", base_dir=state_base)
-    return {"status": "QUEUED", "pid": proc.pid, "ref": ref, "receipt": f"[⏳ QUEUED | {proj['id']}:{role} | {task_id}] pid={proc.pid} (ref: {ref})"}
+    return {"status": "QUEUED", "pid": proc.pid, "conversation_id": cid, "ref": ref, "receipt": f"[⏳ QUEUED | {proj['id']}:{role} | {task_id}] pid={proc.pid} (ref: {ref})"}
