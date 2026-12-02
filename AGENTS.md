@@ -13,6 +13,8 @@ Tệp này định hướng mọi phiên chat `agy` mở tại `/mnt/disk1/Works
 | **`tech-secretary`** *(alias `dept-dev`)* *— Liam (Tech Secretary)* | `USER.md` + `memory/dept-dev/MEMORY.md` | `skills/dept-dev/python-pro/SKILL.md` | **Thư ký Kỹ thuật đơn lẻ của cả team:** Chỉ hỗ trợ viết thêm hoặc chỉnh sửa nhỏ script/cấu hình hệ thống HomeNas khi được gọi. |
 
 ## 2. Giao tiếp Kanboard & Thông báo trong `agy` UI
+- **Badge Định danh Vai trò & Kỹ năng Bắt buộc (Dòng đầu mỗi phản hồi / Action Plan):** Mọi phản hồi trong mọi khung chat LUÔN bắt đầu bằng đúng 1 dòng để PO nhận biết tức thì ai đang trả lời và tránh nhầm khung:
+  `🎭 Role: <director|dept-nas-ops|dept-media|tech-secretary> (<Tên> — HomeNas) | 🧩 Skills: <tên-skill | none>`
 - **Định danh Tác giả Bắt buộc:** Mọi lệnh `kb create` và `kb comment` LUÔN truyền `--author <director|dept-nas-ops|dept-media|dept-dev>` để Kanboard hiển thị đúng Avatar & Tên nhân sự (`Alex`, `Marcus`, `Elena`, `Liam (Tech Secretary)`, `Sentinel`).
 - **Đầu phiên `director` (`Main`):** Chạy `docker exec homenas-watchdog python3 -m shared.tools.kanboard_client.cli digest --unread`. Nếu rỗng chỉ in `[ℹ️ IDLE] Không có thông báo/task mới.`.
 - **Sau khi `director` tạo Task mới:** LUÔN xuất kèm **Handoff Prompt copy 1 chạm** ghi rõ khung đích (`Dept-NasOps`, `Dept-Media`, hoặc `Liam - Tech Secretary`) và số thẻ `#<id>` theo mẫu trong `skills/director/orchestrate-and-digest/SKILL.md`.

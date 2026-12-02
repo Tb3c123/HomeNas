@@ -27,7 +27,7 @@ def _current_depth(env: dict[str, str] | None = None) -> int:
 def _build_prompt(project_name: str, role: str, task_id: str, prompt: str) -> str:
     return (
         f"Vai trò: {role} | Dự án: {project_name} | Task: {task_id}.\n"
-        f"Tuân thủ AGENTS.md trong thư mục hiện tại. Trả lời ngắn gọn tối đa 5 dòng (STATUS | SUMMARY | RISKS).\n"
+        f"Tuân thủ AGENTS.md trong thư mục hiện tại. Dòng đầu ghi `🎭 Role: {role} ({project_name}) | 🧩 Skills: <skills|none>`, trả lời ngắn gọn tối đa 5 dòng (STATUS | SUMMARY | RISKS).\n"
         f"Yêu cầu:\n{prompt.strip()}"
     )
 
