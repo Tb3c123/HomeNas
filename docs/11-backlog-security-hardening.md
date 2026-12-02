@@ -15,4 +15,4 @@ Danh sách nâng cấp bảo mật đã kiểm toán (Red-Team Threat Model), l�
 - Bật **2FA (Passkey / Authenticator)** cho tài khoản Google chạy `agy`; khóa FaceID/vân tay trên điện thoại.
 - Xoay vòng định kỳ `TELEGRAM_BOT_TOKEN` (`/revoke`) và mật khẩu Kanboard `:8085`.
 - *(Tùy chọn)* Bổ sung **Mã xác nhận bí mật (PO Passphrase)** trong `AGENTS.md` cho mọi thao tác xóa/sửa hệ thống.
-- Nếu mở Telegram Bot nhận lệnh 2 chiều: khóa cứng chỉ chấp nhận duy nhất `TELEGRAM_CHAT_ID=8608642317`.
+- Nếu mở Telegram Bot nhận lệnh 2 chiều: khóa cứng chỉ chấp nhận duy nhất `TELEGRAM_CHAT_ID=<YOUR_TELEGRAM_CHAT_ID>`.

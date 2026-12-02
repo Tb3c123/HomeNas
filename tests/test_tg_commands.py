@@ -20,7 +20,7 @@ class TelegramCommandsTests(unittest.TestCase):
             calls.append((method, payload))
             return {"ok": True}
 
-        handler = TelegramCommandHandler(bot_token="tok", allowed_chat_id="8608642317", api_caller=fake_api)
+        handler = TelegramCommandHandler(bot_token="tok", allowed_chat_id="1000000001", api_caller=fake_api)
         self.assertTrue(handler.sync_bot_menu())
         self.assertEqual(calls[0][0], "deleteMyCommands")
         self.assertEqual(calls[1][0], "setMyCommands")
@@ -46,7 +46,7 @@ class TelegramCommandsTests(unittest.TestCase):
             }
             handler = TelegramCommandHandler(
                 bot_token="tok",
-                allowed_chat_id="8608642317",
+                allowed_chat_id="1000000001",
                 state_dir=tpath,
                 kb_service=kb_svc,
                 snapshot_fn=lambda: snap,
@@ -55,19 +55,19 @@ class TelegramCommandsTests(unittest.TestCase):
             self.assertIsNone(handler.handle_message("999999999", "/reconnect"))
             self.assertIsNone(handler.handle_message("999999999", "/status"))
 
-            out_status = handler.handle_message("8608642317", "/status") or ""
+            out_status = handler.handle_message("1000000001", "/status") or ""
             self.assertIn("58.0°C", out_status)
             self.assertIn("disk1=standby", out_status)
             self.assertIn("disk2=41.0°C", out_status)
 
-            out_rec = handler.handle_message("8608642317", "/reconnect") or ""
+            out_rec = handler.handle_message("1000000001", "/reconnect") or ""
             self.assertIn("home-nas", out_rec)
             self.assertTrue((tpath / "reconnect_remote.flag").exists())
 
-            out_dig = handler.handle_message("8608642317", "/digest") or ""
+            out_dig = handler.handle_message("1000000001", "/digest") or ""
             self.assertIn("#1", out_dig)
 
-            out_help = handler.handle_message("8608642317", "/help") or ""
+            out_help = handler.handle_message("1000000001", "/help") or ""
             self.assertIn("/reconnect", out_help)
 
             rc_file = tpath / "remote_status.txt"

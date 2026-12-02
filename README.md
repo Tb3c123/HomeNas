@@ -1,38 +1,63 @@
 # HomeNas — Smart Home AI Orchestrator (Antigravity CLI + Kanboard + CasaOS)
 
-Hệ thống điều phối và tự động hóa quản trị Home NAS (**Morefine N6 Intel N200, 16GB RAM, 256GB NVMe SSD, 2×10TB HDD Acasis, Debian + CasaOS**) vận hành trên **Antigravity CLI (`agy`)**, tuân thủ tuyệt đối ToS, tối ưu quota token và tích hợp cơ chế tự học Hermes 3 tầng.
+Hệ thống điều phối và tự động hóa quản trị Home NAS (**Linux/Debian + Docker + CasaOS**) vận hành trên **Antigravity CLI (`agy`)**, tuân thủ tuyệt đối ToS (Section 6 — 12/2026), tối ưu quota token và tích hợp tự học Hermes 3 tầng.
 
-## Kiến trúc Cốt lõi
-- **2-Layer Multi-Project:** Tách biệt **Shared Platform Infra** (1 container `kanboard` + `docker-proxy` + `homenas-watchdog` + `antigravity-cli`) và **Plug-and-Play Projects** (qua `project.yaml`).
-- **Multi-Session Topology:** `1 Main Chat (director)` + `3 Sub-Chats` (`dept-nas-ops`, `dept-media`, `dept-dev` gồm 11 Micro-Agents).
-- **0-Token Automation & Guardrails:** Giám sát nhiệt độ/Telegram khẩn cấp, canh tải phim 20–30% ETA, backup Kanboard và chốt chặn `hooks.json` (≤ 150 dòng/file) chạy hoàn toàn 0 token.
+## Bắt đầu nhanh (Quick Start — 5 Bước)
+1. **Chuẩn bị môi trường:** Cài Docker, Python 3.12+ và `agy` (Antigravity CLI).
+2. **Cấu hình bí mật cục bộ (không commit `.env`):**
+   ```bash
+   cp platform/.env.example platform/.env
+   # Điền KANBOARD_API_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID và cấu hình *arr/disk của bạn
+   ```
+3. **Khởi chạy Shared Platform & Kanboard:**
+   ```bash
+   ./platform/compose.sh up -d
+   docker exec homenas-watchdog python3 -m shared.tools.kanboard_client.bootstrap
+   ```
+4. **Thiết lập không gian `/Workspace/shared` & mở các phiên chuẩn:**
+   ```bash
+   python3 -m shared.tools.project_loader.bootstrap_workspace
+   ```
+   Mở các tab `agy` đặt tên chuẩn: `[HomeNas] Main` (`director`), `[HomeNas] Dept-NasOps`, `[HomeNas] Dept-Media`, `[HomeNas] Liam - Tech Secretary`.
+5. **Kiểm tra hệ thống (0-Token):**
+   ```bash
+   PYTHONDONTWRITEBYTECODE=1 python3 shared/tools/guardrails/pre_tool_guard.py --audit-repo .
+   PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p "test_*.py"
+   ```
+Xem hướng dẫn chi tiết từng bước tại **[`docs/13-quickstart-and-multi-project.md`](docs/13-quickstart-and-multi-project.md)**.
 
-## Bản đồ Tài liệu Thiết kế (`docs/`)
+## Kiến trúc Cốt lõi (`v2.4.2+`)
+- **2-Layer Multi-Project:** Tách biệt **Shared Platform Infra** (`kanboard`, `docker-proxy`, `homenas-watchdog`, `antigravity-cli`) và **Plug-and-Play Child Projects** (khởi tạo 1 lệnh qua `scaffold.py`, kế thừa Live-Link `/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md`).
+- **HomeNas Topology (`AGENTS.md`):** `Main` (`director` — Alex) + `Dept-NasOps` (Marcus) + `Dept-Media` (Elena) + `Liam` (Thư ký Kỹ thuật đơn lẻ). Đội **11 Micro-Agents** chỉ kích hoạt ở các dự án phần mềm độc lập.
+- **Tự động gọi chéo đúng Tab UI (`agy_dispatch`):** Các phòng ban và dự án con mặc định tự gọi nhau qua `shared/tools/agy_dispatch/cli.py`, tự tra `agy conversations list` và đẩy thẳng vào đúng tab UI đang mở qua `-r <id> -p` (`gemini-4-hydrogen` mức `low`/`medium`, `AGY_DISPATCH_DEPTH <= 2`, 0 retry khi `429`).
+- **0-Token Guardrails & Clean-Code Gate:** Trần cứng **≤ 150 dòng/file** (trừ `SKILL.md` nguồn ngoài & `DESIGN.md` ≤ 1000 dòng), luật **Promote-to-Package** (≤ 10 file/thư mục, cấm `*_part2`/`*_extra`), quét 0-token (`ruff`, `vulture`, `knip`, `biome`), `run_state` checkpoint mỗi 10 bước và Auto-Rollover chống tràn context.
 
-| Phase | Tài liệu | Nội dung chính |
+## Bản đồ Tài liệu (`docs/`)
+
+| Nhóm | Tài liệu | Nội dung chính |
 | :--- | :--- | :--- |
-| **Phase 1** | [`docs/01-vision-and-constraints.md`](docs/01-vision-and-constraints.md) | Tầm nhìn, ràng buộc cứng ToS Antigravity & Kanboard |
-| | [`docs/02-mvp-and-departments.md`](docs/02-mvp-and-departments.md) | Phạm vi MVP & cơ cấu 1 Director + 3 Phòng ban |
-| | [`docs/03-learning-and-token-budget.md`](docs/03-learning-and-token-budget.md) | Cơ chế tự học Hermes 3 tầng & 5 quy tắc tiết kiệm token |
-| **Phase 2** | [`docs/04-information-architecture.md`](docs/04-information-architecture.md) | Kiến trúc 2 tầng Shared Infra + Multi-Project & Sitemap Kanboard |
-| | [`docs/05-user-flows.md`](docs/05-user-flows.md) | Luồng giao tiếp, Fire-and-Forget & Thông báo trong `agy` UI |
-| **Phase 3** | [`docs/06-technical-specs.md`](docs/06-technical-specs.md) | Docker Stack, schema `project.yaml` & `kanboard-client` |
+| **Hướng dẫn Dùng** | **[`docs/13-quickstart-and-multi-project.md`](docs/13-quickstart-and-multi-project.md)** | **Quick Start cài đặt, `agy_dispatch`, Project Factory & CasaOS 2-file** |
+| **Tải phim Trực tiếp** | **[`docs/12-direct-download-guide.md`](docs/12-direct-download-guide.md)** | **Tải phim Google Drive, Fshare VIP & TeraBox qua Elena** |
+| **Phase 1 — Nền tảng** | [`docs/01-vision-and-constraints.md`](docs/01-vision-and-constraints.md) | Tầm nhìn, ràng buộc cứng ToS Antigravity & Kanboard |
+| | [`docs/02-mvp-and-departments.md`](docs/02-mvp-and-departments.md) | Phạm vi MVP & cơ cấu Director + Phòng ban |
+| | [`docs/03-learning-and-token-budget.md`](docs/03-learning-and-token-budget.md) | Tự học Hermes 3 tầng & kiểm soát quota token |
+| **Phase 2 — Kiến trúc** | [`docs/04-information-architecture.md`](docs/04-information-architecture.md) | Kiến trúc 2 tầng Shared Infra + Multi-Project & Kanboard |
+| | [`docs/05-user-flows.md`](docs/05-user-flows.md) | Luồng giao tiếp, Fire-and-Forget & thông báo `agy` UI |
+| **Phase 3 — Kỹ thuật** | [`docs/06-technical-specs.md`](docs/06-technical-specs.md) | Docker Stack, schema `project.yaml` & `kanboard-client` |
 | | [`docs/07-system-design-blueprint.md`](docs/07-system-design-blueprint.md) | Bản thiết kế tổng thể 4 lớp & Bảo mật 4 lớp |
-| | [`docs/departments/01-dept-nas-ops.md`](docs/departments/01-dept-nas-ops.md) | Phòng 1: Phần cứng Morefine N6, Watchdog nhiệt độ & Telegram |
-| | [`docs/departments/02-dept-media.md`](docs/departments/02-dept-media.md) | Phòng 2: Jellyfin/Arr, Mirror 1:1 `disk1`/`disk2`, Sub-First & ETA |
-| | [`docs/departments/03-dept-dev.md`](docs/departments/03-dept-dev.md) | Phòng 3: 11 Micro-Agents, luật ≤ 150 dòng & kho Skill tải lẻ |
-| | [`docs/08-edge-cases-and-guardrails.md`](docs/08-edge-cases-and-guardrails.md) | Edge Cases, Empty/Loading States & Quota/ToS Guardrails |
-| **Phase 4** | [`docs/09-dev-handoff-and-roadmap.md`](docs/09-dev-handoff-and-roadmap.md) | Checklist chuẩn bị, lộ trình 5 Sprint & Tiêu chí nghiệm thu |
-| **Go-Live** | [`docs/10-casaos-golive-runbook.md`](docs/10-casaos-golive-runbook.md) | Hướng dẫn triển khai thực tế trên CasaOS, `/automation` & Multi-Project |
-| **Security** | [`docs/11-backlog-security-hardening.md`](docs/11-backlog-security-hardening.md) | Backlog nâng cấp bảo mật chuyên sâu (Red-Team Threat Model) |
-| **🎬 Sổ tay Tải phim** | **[`docs/12-direct-download-guide.md`](docs/12-direct-download-guide.md)** | **Hướng dẫn copy 1 chạm tải phim Google Drive, Fshare VIP & TeraBox** |
+| | [`docs/departments/01-dept-nas-ops.md`](docs/departments/01-dept-nas-ops.md) | NAS Ops: Nhiệt độ, SMART, Watchdog & Telegram Bot |
+| | [`docs/departments/02-dept-media.md`](docs/departments/02-dept-media.md) | Media: Jellyfin/Arr, cân bằng `disk1`/`disk2`, Sub-First & ETA |
+| | [`docs/departments/03-dept-dev.md`](docs/departments/03-dept-dev.md) | Dev Team: 11 Micro-Agents, luật ≤ 150 dòng & Skills |
+| | [`docs/08-edge-cases-and-guardrails.md`](docs/08-edge-cases-and-guardrails.md) | Edge Cases, Loading States & Quota/ToS Guardrails |
+| **Go-Live & Security** | [`docs/10-casaos-golive-runbook.md`](docs/10-casaos-golive-runbook.md) | Triển khai thực tế trên CasaOS & Multi-Project |
+| | [`docs/11-backlog-security-hardening.md`](docs/11-backlog-security-hardening.md) | Bảo mật chuyên sâu & Red-Team Threat Model |
 
-## Cấu trúc Mã nguồn & Công cụ (`v1.6.1`)
-- `platform/`: `docker-compose.yml` (`kanboard`, `docker-proxy`, `homenas-watchdog`), `Dockerfile.watchdog`, `.env.example`, `compose.sh`, `hooks/hooks.json`.
-- `shared/tools/kanboard_client/`: Adapter JSON-RPC 2.0, 5 tài khoản nhân sự AI (`Alex`, `Marcus`, `Elena`, `Liam`, `Sentinel`), hàng đợi offline RAM `/tmp`, Unread Digest & Inline Receipt.
-- `shared/tools/guardrails/pre_tool_guard.py`: Chốt chặn 0-token bảo vệ container lõi (`adguard-home`...) và trần cứng **≤ 150 dòng/file** (mở ngoại lệ kiểm soát ≤ 1000 dòng / 64 KB cho `SKILL.md` nguồn ngoài qua sàng lọc 2 bước).
-- `shared/tools/memory_manager/`, `skill_curator/` & `project_loader/scaffold.py`: Tự học Hermes minh bạch (`💾 Memory` + `ARCHIVE.jsonl`), thư viện **48 Dev Skills** (`skills/dept-dev/CATALOG.md`) và Project Factory Live-Link (`shared/templates/DEV_TEAM_RULES.md`).
-- `tools/nas_ops/`: Cảm biến SMART tôn trọng `standby`, State Machine nhiệt độ/overload, bot Telegram 4 lệnh (`/status`, `/reconnect`, `/digest`, `/help`), lưu mẫu RAM flush 23:55 & backup SQLite.
-- `tools/media_ops/`: Mirror 1:1 `disk1`/`disk2`, cân bằng dung lượng, Sub-First 2K/4K linh hoạt, tải trực tiếp **Fshare / Google Drive / TeraBox (`direct_fetcher.py`)**, hàng đợi tải tuần tự 1-phim-1-lượt & canh 25% ETA.
+## Cấu trúc Mã nguồn & Công cụ (`v2.4.2+`)
+- `platform/`: `docker-compose.yml` (`kanboard`, `docker-proxy`, `homenas-watchdog`), `.env.example`, `compose.sh`, `agy-config/` (`sync_mcp_plugins.py`, `casaos_apply_host_keeper.sh`).
+- `shared/tools/agy_dispatch/`: Điều phối chéo role/project (`cli.py`, `registry.py`, `conversations.py`, `runner.py`) tự khớp conversation UI đang mở bằng `-r <id>`.
+- `shared/tools/run_state/` & `guardrails/`: Lưu artifact dài xuống `.state/runs/`, checkpoint 10 bước, và `pre_tool_guard.py` (≤ 150 dòng/file, Promote-to-Package).
+- `shared/tools/kanboard_client/`, `memory_manager/`, `project_loader/`: Kanboard JSON-RPC 2.0, Hermes Memory (`💾 Memory` + `ARCHIVE.jsonl`), `scaffold.py`, `casaos_apply.py`.
+- `skills/dept-dev/`: **81 Dev Skills** (`CATALOG.md`, gồm `design-md-system`, `code-simplifier`, `ponytail`) + 5 MCP Plugins on-demand.
+- `tools/nas_ops/` & `tools/media_ops/`: Watchdog nhiệt độ/SMART, Stateless Reconcile, Dead-Torrent Healer, Direct Fetcher (Fshare/Drive/TeraBox) & Telegram Bot (`/status`, `/reconnect`, `/digest`, `/help`).
 
 Xem lịch sử phiên bản đầy đủ tại [`CHANGELOG.md`](CHANGELOG.md).
