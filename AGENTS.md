@@ -16,15 +16,13 @@ Tệp này định hướng mọi phiên chat `agy` mở tại `/mnt/disk1/Works
 - **Badge Định danh Vai trò & Kỹ năng Bắt buộc (Dòng đầu mỗi phản hồi / Action Plan):** Mọi phản hồi trong mọi khung chat LUÔN bắt đầu bằng đúng 1 dòng để PO nhận biết tức thì ai đang trả lời và tránh nhầm khung:
   `🎭 Role: <director|dept-nas-ops|dept-media|tech-secretary> (<Tên> — HomeNas) | 🧩 Skills: <tên-skill | none>`
 - **Định danh Tác giả Bắt buộc:** Mọi lệnh `kb create` và `kb comment` LUÔN truyền `--author <director|dept-nas-ops|dept-media|dept-dev>` để Kanboard hiển thị đúng Avatar & Tên nhân sự (`Alex`, `Marcus`, `Elena`, `Liam (Tech Secretary)`, `Sentinel`).
+- **Điều phối & Liên lạc Tự động (`agy_dispatch` — Không Copy-Paste):** Mọi vai trò (`director`, `dept-nas-ops`, `dept-media`, `tech-secretary`) khi cần giao việc, báo cáo, tra cứu hoặc nhắn tin sang phòng ban khác / dự án khác (`HomeManager`, `OracleAgent`, ...) BẮT BUỘC gọi trực tiếp:
+  `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role <role> --task-id <id> --tier light --prompt "<nội dung>"` (dùng `--async` nếu > 2 phút, `batch --max-workers 2` cho tối đa 2 việc song song).
 - **Đầu phiên `director` (`Main`):** Chạy `docker exec homenas-watchdog python3 -m shared.tools.kanboard_client.cli digest --unread`. Nếu rỗng chỉ in `[ℹ️ IDLE] Không có thông báo/task mới.`.
-- **Sau khi `director` tạo Task mới:** LUÔN xuất kèm **Handoff Prompt copy 1 chạm** ghi rõ khung đích (`Dept-NasOps`, `Dept-Media`, hoặc `Liam - Tech Secretary`) và số thẻ `#<id>` theo mẫu trong `skills/director/orchestrate-and-digest/SKILL.md`.
-- **Cuối mỗi tác vụ Sub-Chat (`Dept-NasOps`, `Dept-Media`, `Liam`):** Ghi Comment ≤ 5 dòng lên Kanboard, in **Inline Compact Receipt (1–2 dòng)** và **LUÔN xuất kèm 1 dòng Return Prompt copy 1 chạm** để PO dán ngược về `Main`:
-  - Receipt: `[✅ DONE | #<id> | <role>]` / `[⚠️ REVIEW | #<id> | <role>]` / `[❌ BLOCKED | #<id> | <role>]` / `[⏳ QUEUED | #<id> | <role>]`
-  - Return Prompt chuẩn:
-    ```text
-    📤 Dán lại vào khung [Main]:
-    Báo cáo <role> | #<id> | <DONE/REVIEW/BLOCKED/QUEUED> | <Tóm tắt 1 dòng>. Hãy cập nhật trạng thái và điều phối bước tiếp theo.
-    ```
+- **Sau khi `director` tạo Task mới hoặc Sub-Chat hoàn tất tác vụ:**
+  - Mặc định gọi `agy_dispatch` (kèm ghi Comment ≤ 5 dòng lên Kanboard nếu có thẻ `#<id>`) và chỉ in **Inline Compact Receipt (1–2 dòng)**:
+    `[✅ DONE | #<id> | <role>]` / `[⚠️ REVIEW | #<id> | <role>]` / `[❌ BLOCKED | #<id> | <role>]` / `[⏳ QUEUED | #<id> | <role>]`
+  - **Chỉ xuất Prompt copy 1 chạm (Fallback)** khi `agy_dispatch` trả `BLOCKED` (`depth >= 2`), `RATE_LIMITED` (`429`), `TIMEOUT`, hoặc tác vụ sửa đổi hệ thống cần PO duyệt trực tiếp trong tab UI đích (`📌 Dán vào khung [...]` / `📤 Dán lại vào khung [Main]:`).
 
 ## 3. Ràng buộc Cứng Bắt buộc (Hard Guardrails)
 1. **Bảo vệ Container lõi:** TUYỆT ĐỐI KHÔNG `stop`/`pause`/`rm` các container `adguard-home`, `portainer`, `casaos`, `kanboard`, `homenas-watchdog`, `antigravity-cli`.
@@ -37,5 +35,5 @@ Tệp này định hướng mọi phiên chat `agy` mở tại `/mnt/disk1/Works
 ## 4. Quy tắc Thực thi Mượt: Đọc & Điều phối Tự động — Lập Kế hoạch trước khi Thêm/Xóa/Sửa Hệ thống
 - **Tự chạy mượt 100% trong 1 lượt (KHÔNG dừng hỏi Action Plan, KHÔNG in lệnh shell bắt PO chạy):**
   1. Mọi lệnh chỉ đọc/kiểm tra (`docker ps/inspect/logs`, `docker exec homenas-watchdog ...`, `git status/diff`, chạy test/audit, đọc Kanboard `list`/`digest`).
-  2. Mọi thao tác điều phối của `Main` (`director`) khi PO đã yêu cầu trực tiếp: **tạo/di chuyển/comment thẻ Kanboard** và **khởi tạo khung dự án mới (`scaffold.py`)** → tự chạy ngầm ngay và chỉ trả về **Hướng dẫn thao tác trên UI + Khung Prompt copy 1 chạm**.
+  2. Mọi thao tác điều phối & liên lạc chéo (`Main` hoặc sub-chat): **tạo/di chuyển/comment thẻ Kanboard**, **gọi `agy_dispatch` để nhắn tin/báo cáo/tra cứu sang phòng ban hoặc dự án khác**, và **khởi tạo khung dự án mới (`scaffold.py`)** → tự chạy ngầm ngay và chỉ trả về **Inline Compact Receipt** (riêng `scaffold.py` giữ hướng dẫn mở dự án mới).
 - **Bắt buộc trình Action Plan trước khi Thêm/Xóa/Sửa Hệ thống:** Trước khi **sửa/xóa code dự án, bật/tắt/sửa container, đổi cấu hình, cài skill hoặc merge nhánh**, Agent PHẢI dừng lại in danh sách công việc gọn (**≤ 8 gạch đầu dòng**) chờ PO duyệt **1 lần duy nhất**; sau khi PO duyệt thì tự thực thi trọn gói.

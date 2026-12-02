@@ -17,27 +17,25 @@ description: Director skill for unread Kanboard digest, task routing across NAS 
   - Swimlane `Tech Secretary / Scripts` (hoặc `Dev Studio`) → **`Liam (Tech Secretary)`** (Thư ký kỹ thuật đơn lẻ: chỉ hỗ trợ viết/sửa nhỏ script vận hành hệ thống của NAS khi team cần).
 - Tag independent read/check tasks with `fire-and-forget` and write/modify tasks with `needs-approval`.
 
-## 3. Xuất Handoff Prompt Copy 1 Chạm (Bắt buộc sau khi tạo Task)
-Ngay sau khi tạo xong mỗi thẻ trên Kanboard, **LUÔN in sẵn khối Handoff Prompt** ghi rõ người nhận để PO copy 1 chạm:
-
+## 3. Giao việc & Điều phối Tự động (`agy_dispatch` — Mặc định Không Copy-Paste)
+Ngay sau khi tạo thẻ trên Kanboard (hoặc cần nhắn/giao việc chéo role & chéo project như `HomeManager`, `OracleAgent`...), **mặc định gọi thẳng**:
+`python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role <role> --task-id <id> --tier light --prompt "<task>"`
+- Dùng `gemini-4-hydrogen` mức `low` (`--tier light`); dùng `--tier balanced` cho `medium`, **không dùng `high`**; hỗ trợ `batch --max-workers 2` và `--async` cho việc > 2 phút.
+- Chỉ nhận lại **Compact Receipt `<= 5` dòng** (raw output tự lưu vào `.state/runs/`), không bao giờ polling bằng LLM.
+- **Fallback Prompt copy 1 chạm (chỉ in khi `agy_dispatch` bị `BLOCKED`/`429`/`TIMEOUT` hoặc cần PO duyệt trực tiếp trên tab UI):**
 ```text
 📌 Dán vào khung [<Dept-NasOps | Dept-Media | Liam - Tech Secretary>] — Task #<id>:
-Vai trò: <dept-nas-ops | dept-media | tech-secretary>. Nhận và xử lý thẻ #<id> trên Kanboard theo đúng AGENTS.md (đọc mượt không hỏi lặt vặt; nếu có thêm/xóa/sửa hãy trình Action Plan ≤ 8 dòng chờ tôi duyệt 1 lần; xong việc ghi Comment ≤ 5 dòng lên Kanboard, in Inline Receipt và xuất Return Prompt dán về Main).
+Vai trò: <dept-nas-ops | dept-media | tech-secretary>. Nhận và xử lý thẻ #<id> trên Kanboard theo đúng AGENTS.md.
 ```
 
-## 4. Nhận Return Prompt từ Sub-Chat
-Khi PO dán dòng `Báo cáo <role> | #<id> | <STATUS> | <Tóm tắt>` vào `Main`:
+## 4. Nhận Báo cáo từ Sub-Chat / `agy_dispatch`
+Khi nhận Receipt từ `agy_dispatch` (hoặc PO dán `Báo cáo <role> | #<id> | <STATUS> | <Tóm tắt>`):
 - Chạy nhanh `digest --unread` để đồng bộ trạng thái Kanboard.
-- Nếu `DONE` → xác nhận gọn 1 dòng & đề xuất task tiếp theo (nếu có).
-- Nếu `REVIEW` / `BLOCKED` → tóm tắt ngắn điểm cần PO quyết định và chờ PO duyệt rồi xuất Handoff Prompt bước kế tiếp.
+- Nếu `DONE` → xác nhận gọn 1 dòng & tự `agy_dispatch` bước tiếp theo (nếu có).
+- Nếu `REVIEW` / `BLOCKED` → tóm tắt ngắn điểm cần PO quyết định và chờ PO duyệt rồi mới điều phối tiếp.
 
 ## 5. Khởi tạo Dự án Phần mềm Mới (Project Factory — Chạy Thẳng 1 Lượt)
 Khi PO nhắn trong `Main` yêu cầu tạo/khởi động dự án phần mềm mới (VD: *"Khởi động dự án X — mô tả..."*):
 - **TUYỆT ĐỐI KHÔNG giao cho `Liam` trong `HomeNas` và KHÔNG dừng lại hỏi Action Plan**.
 - Tự chạy ngầm ngay: `docker exec homenas-watchdog python3 -m shared.tools.project_loader.scaffold --name "<TenDuAn>" --summary "<MoTa>"`.
 - Chỉ hiển thị ra màn hình **Hướng dẫn 2 bước mở dự án trên giao diện + Khung Prompt Khởi động copy 1 chạm** do tool xuất ra.
-
-## 6. Điều phối Trực tiếp Đa Role / Đa Project (`agy_dispatch` — Tùy chọn Không Copy-Paste)
-- Với tác vụ **đọc / kiểm tra / review / research** chéo role (kể cả sang dự án con như `HomeManager`, `OracleAgent`...), `Main` có thể gọi trực tiếp:
-  `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role <role> --task-id <id> --tier light --prompt "<task>"` (mặc định `gemini-4-hydrogen` mức `low`; dùng `--tier balanced` cho `medium`, **không dùng `high`**; hỗ trợ `batch` tối đa 2 worker song song, `--async` cho việc > 2 phút).
-- Chỉ nhận lại **Compact Receipt `<= 5` dòng** (raw output tự lưu vào `.state/runs/`), không bao giờ polling bằng LLM. Tác vụ sửa/deploy vẫn trình Action Plan 1 lần chờ PO duyệt.
