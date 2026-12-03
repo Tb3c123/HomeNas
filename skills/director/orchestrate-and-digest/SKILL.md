@@ -20,7 +20,8 @@ description: Director skill for unread Kanboard digest, task routing across NAS 
 ## 3. Giao việc & Điều phối Tự động (`agy_dispatch` — Mặc định Không Copy-Paste)
 Ngay sau khi tạo thẻ trên Kanboard (hoặc cần nhắn/giao việc chéo role & chéo project như `HomeManager`, `OracleAgent`...), **mặc định gọi thẳng**:
 `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role <role> --task-id <id> --tier light --prompt "<task>"`
-- Dùng `gemini-4-hydrogen` mức `low` (`--tier light`); dùng `--tier balanced` cho `medium`, **không dùng `high`**; hỗ trợ `batch --max-workers 2` và `--async` cho việc > 2 phút.
+- **Scoped Step (Chuẩn Google Gemini 4):** Prompt giao việc ghi rõ **phạm vi file được chạm + lệnh/tiêu chí kiểm tra pass/fail**; worker trả gọn `STATUS | FILES | CHECK | NOTES` và dừng ngay nếu fail 2 lần.
+- **Thang model:** Mặc định `--tier light` (`gemini-4-hydrogen` `low`), `--tier balanced` (`hydrogen` `medium`), `--tier deep` (`neon` `medium`), `--tier carbon` (`gemini-4-carbon` `medium` cho việc kiến trúc/audit siêu sâu); **không dùng `high`/`xhigh`**; hỗ trợ `batch --max-workers 2` và `--async` > 2 phút.
 - Chỉ nhận lại **Compact Receipt `<= 5` dòng** (raw output tự lưu vào `.state/runs/`), không bao giờ polling bằng LLM.
 - **Fallback Prompt copy 1 chạm (chỉ in khi `agy_dispatch` bị `BLOCKED`/`429`/`TIMEOUT` hoặc cần PO duyệt trực tiếp trên tab UI):**
 ```text

@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     p_call.add_argument("--task-id", default="adhoc")
     p_call.add_argument("--model", default=None)
     p_call.add_argument("--effort", choices=["low", "medium"], default=None)
-    p_call.add_argument("--tier", choices=["light", "balanced", "deep"], default="light")
+    p_call.add_argument("--tier", choices=["light", "balanced", "deep", "carbon"], default="light")
     p_call.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SEC)
     p_call.add_argument("--conversation-id", default=None)
     p_call.add_argument("--new-session", action="store_true")

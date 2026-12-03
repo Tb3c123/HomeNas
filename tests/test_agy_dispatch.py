@@ -67,6 +67,8 @@ class AgyDispatchTests(unittest.TestCase):
 
             capped = dispatch_call("homemanager", "dev-refactor", "Deep check", effort="high", tier="deep", workspace_root=ws, agy_bin=fake_agy)
             self.assertIn("--model gemini-4-neon --effort medium", capped["summary"])
+            carbon = dispatch_call("homemanager", "dev-architect", "Arch", tier="carbon", workspace_root=ws, agy_bin=fake_agy)
+            self.assertIn("--model gemini-4-carbon --effort medium", carbon["summary"])
 
     def test_depth_guard_blocks_recursive_loops_and_429_fails_fast(self) -> None:
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:

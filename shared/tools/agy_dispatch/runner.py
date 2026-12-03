@@ -20,6 +20,7 @@ TIER_PRESETS: dict[str, tuple[str, str]] = {
     "light": ("gemini-4-hydrogen", "low"),
     "balanced": ("gemini-4-hydrogen", "medium"),
     "deep": ("gemini-4-neon", "medium"),
+    "carbon": ("gemini-4-carbon", "medium"),
 }
 
 
@@ -33,7 +34,8 @@ def _current_depth(env: dict[str, str] | None = None) -> int:
 def _build_prompt(project_name: str, role: str, task_id: str, prompt: str) -> str:
     return (
         f"Vai trò: {role} | Dự án: {project_name} | Task: {task_id}.\n"
-        f"Tuân thủ AGENTS.md trong thư mục hiện tại. Dòng đầu ghi `🎭 Role: {role} ({project_name}) | 🧩 Skills: <skills|none>`, trả lời ngắn gọn tối đa 5 dòng (STATUS | SUMMARY | RISKS).\n"
+        f"Tuân thủ AGENTS.md. Chỉ làm đúng bước được giao; nếu tool lỗi 2 lần liên tiếp thì dừng ngay và báo lỗi.\n"
+        f"Dòng đầu ghi `🎭 Role: {role} ({project_name}) | 🧩 Skills: <skills|none>`, trả lời ≤ 5 dòng: `STATUS | FILES | CHECK | NOTES`.\n"
         f"Yêu cầu:\n{prompt.strip()}"
     )
 
