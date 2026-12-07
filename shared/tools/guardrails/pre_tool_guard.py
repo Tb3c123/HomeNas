@@ -28,7 +28,7 @@ EXEMPT_NAMES = {
     "poetry.lock",
     "requirements.txt",
 }
-SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", "data", "node_modules"}
+SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", "data", "node_modules", ".state", "logs"}
 PROTECTED_CONTAINERS = (
     "adguard-home",
     "portainer",
