@@ -1,19 +1,25 @@
-# Dev Team Skill Catalog (Lazy-Load Index — 81 Skills)
+# Dev Team Skill Catalog (Lazy-Load Index — 89 Skills)
 
-> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `<= 60 dòng`, `model: inherit`, tuyển chọn 100% không trùng lặp từ các kho MIT / Apache-2.0 tốt nhất (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`).
+> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `<= 60 dòng`, `model: inherit`, tuyển chọn 100% không trùng lặp từ các kho MIT / Apache-2.0 tốt nhất (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`).
 
-## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (10 Skills)
+## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (16 Skills)
 | Skill (`skills/dept-dev/<name>/SKILL.md`) | Trọng tâm |
 | :--- | :--- |
 | `micro-agent-swarm` | Điều phối 11 Micro-Agents, ≤ 150 dòng/file, max 2 vòng sửa |
 | `context-driven-development` | Phân rã Spec → Track → Task, đồng bộ ngữ cảnh |
+| `brainstorming` | Chốt spec qua hỏi đáp từng bước & 2–3 phương án trước khi code |
+| `grill-me` | Phỏng vấn xoáy từng nhánh thiết kế để khóa sạch edge case |
+| `writing-plans` | Viết plan 3–6 bước gọn cho worker (`file + check + stop-on-2-fail`) |
 | `architecture-patterns` | Clean / Hexagonal Architecture, DDD, Ports & Adapters |
+| `improve-codebase-architecture` | Diệt wrapper mỏng, sâu hóa module & kiểm soát ranh giới package |
+| `domain-modeling` | Ép parse-don't-validate & state machine sạch tại trust boundary |
 | `api-design-principles` | Contract-first REST/RPC, status codes, pagination, idempotency |
 | `microservices-patterns` | Bounded contexts, circuit breakers, async outbox |
 | `event-sourcing-architect` | Append-only event logs, CQRS, idempotent projections |
 | `performance-engineer` | Profiling BE, p95/p99 latency, caching, memory bounds |
 | `monorepo-architect` | Acyclic package graph, shared libs, affected-only CI |
 | `docs-architect` | Technical specs, ADR, Mermaid diagrams, Changelog |
+| `writing-for-agents` | Viết `AGENTS.md`/`SKILL.md` cô đọng, ít tốn token, dễ kiểm chứng |
 | `viet-nhu-nguoi` | Viết & biên tập tiếng Việt tự nhiên (bỏ giọng AI), `scan.py` & `check_facts.py` |
 
 ## 2. UI/UX Sạch, Đẹp & Tương Tác Chuẩn (16 Skills)
@@ -90,7 +96,7 @@
 | `react-native-architecture` | Typed navigation, FlashList, offline sync, SecureStore |
 | `bash-pro` | Defensive Bash (`set -euo pipefail`), quoting, `trap` cleanup |
 
-## 7. Chất lượng, Kiểm thử, Debug & Bảo mật (12 Skills)
+## 7. Chất lượng, Kiểm thử, Debug & Bảo mật (13 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
 | `code-review-excellence` | Review theo mức độ Blocking/Important/Minor & refactor sạch |
@@ -100,17 +106,19 @@
 | `tdd-orchestrator` | TDD Red-Green-Refactor & bounded retry loops |
 | `python-testing-patterns` | `pytest`, fixtures, fakes, cache `/tmp` |
 | `e2e-testing-patterns` | Playwright semantic locators, POM, flake-free E2E |
+| `verification-before-completion` | Chạy lệnh kiểm tra thật & đọc full output trước khi báo DONE |
 | `debugging-strategies` | Minimal repro, `git bisect`, falsifiable hypotheses |
 | `error-handling-patterns` | Typed errors, capped backoff retries, fail-fast validation |
 | `security-auditor` | OWASP Top 10, secrets hygiene, least-privilege |
 | `auth-implementation-patterns` | OAuth2/OIDC + PKCE, sessions/JWT, RBAC/ABAC |
 | `threat-modeling-expert` | STRIDE trust boundaries & risk-ranked mitigations |
 
-## 8. DevOps, Cloud, Git & Observability (5 Skills)
+## 8. DevOps, Cloud, Git & Observability (6 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
 | `deployment-engineer` | Docker multi-stage, CI/CD, healthcheck & rollback |
 | `git-advanced-workflows` | `git worktree` song song, atomic commits, `git bisect` |
+| `using-git-worktrees` | Cô lập nhánh tính năng bằng worktree + kiểm `.gitignore` & baseline test |
 | `github-actions-templates` | Least-privilege CI, caching, concurrency, injection safety |
 | `kubernetes-architect` | Probes, resource limits, non-root SecurityContext, GitOps |
 | `observability-engineer` | JSON logs, RED/USE metrics, tracing, zero alert fatigue |

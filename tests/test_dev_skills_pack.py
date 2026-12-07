@@ -7,10 +7,11 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS_DIR = REPO_ROOT / "skills" / "dept-dev"
 
 EXPECTED_SKILLS = {
-    # 1. Process, Product & Systems Architecture (10)
-    "micro-agent-swarm", "context-driven-development", "architecture-patterns",
+    # 1. Process, Product & Systems Architecture (16)
+    "micro-agent-swarm", "context-driven-development", "brainstorming", "grill-me", "writing-plans",
+    "architecture-patterns", "improve-codebase-architecture", "domain-modeling",
     "api-design-principles", "microservices-patterns", "event-sourcing-architect",
-    "performance-engineer", "monorepo-architect", "docs-architect", "viet-nhu-nguoi",
+    "performance-engineer", "monorepo-architect", "docs-architect", "writing-for-agents", "viet-nhu-nguoi",
     # 2. UI/UX Pro & Interaction Design (16)
     "ui-ux-designer", "design-md-system", "frontend-aesthetic-design", "design-tokens-oklch",
     "typography-and-hierarchy", "tailwind-design-system", "web-interaction-motion",
@@ -37,19 +38,19 @@ EXPECTED_SKILLS = {
     "python-pro", "fastapi-pro", "typescript-pro", "frontend-developer",
     "nodejs-backend-patterns", "golang-pro", "rust-pro", "java-pro", "csharp-pro",
     "flutter-expert", "react-native-architecture", "bash-pro",
-    # 7. Quality, Testing, Debugging & Security (12)
+    # 7. Quality, Testing, Debugging & Security (13)
     "code-review-excellence", "code-simplifier", "ponytail", "code-graph-rag",
-    "tdd-orchestrator", "python-testing-patterns", "e2e-testing-patterns",
+    "tdd-orchestrator", "python-testing-patterns", "e2e-testing-patterns", "verification-before-completion",
     "debugging-strategies", "error-handling-patterns", "security-auditor",
     "auth-implementation-patterns", "threat-modeling-expert",
-    # 8. DevOps, Cloud, Git & Observability (5)
-    "deployment-engineer", "git-advanced-workflows", "github-actions-templates",
+    # 8. DevOps, Cloud, Git & Observability (6)
+    "deployment-engineer", "git-advanced-workflows", "using-git-worktrees", "github-actions-templates",
     "kubernetes-architect", "observability-engineer",
 }
 
 
 def test_dev_skills_pack_completeness_and_frontmatter():
-    assert len(EXPECTED_SKILLS) == 81
+    assert len(EXPECTED_SKILLS) == 89
     found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
     assert EXPECTED_SKILLS.issubset(found), f"Missing skills: {EXPECTED_SKILLS - found}"
 
