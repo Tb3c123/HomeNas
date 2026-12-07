@@ -132,6 +132,8 @@ class AgyDispatchTests(unittest.TestCase):
             self.assertEqual(res["status"], "DONE")
             self.assertEqual(res["conversation_id"], "7d30a6ae-0fb3-4706-9cc1-a1849f0ed69b")
             self.assertIn("-r 7d30a6ae-0fb3-4706-9cc1-a1849f0ed69b -p", res["summary"])
+            self.assertNotIn("Vai trò:", res["summary"])
+            self.assertNotIn("Task: adhoc", res["summary"])
             busy = dispatch_call("homenas", "dept-media", "Check queue", workspace_root=ws, agy_bin=str(fake_agy))
             self.assertEqual(busy["status"], "BUSY")
             fresh = dispatch_call("homemanager", "lead", "Fresh", new_session=True, workspace_root=ws, agy_bin=str(fake_agy))

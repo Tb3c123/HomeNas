@@ -31,13 +31,13 @@ def _current_depth(env: dict[str, str] | None = None) -> int:
         return 0
 
 
-def _build_prompt(project_name: str, role: str, task_id: str, prompt: str) -> str:
-    return (
-        f"Vai trò: {role} | Dự án: {project_name} | Task: {task_id}.\n"
-        f"Tuân thủ AGENTS.md. Chỉ làm đúng bước được giao; nếu tool lỗi 2 lần liên tiếp thì dừng ngay và báo lỗi.\n"
-        f"Dòng đầu ghi `🎭 Role: {role} ({project_name}) | 🧩 Skills: <skills|none>`, trả lời ≤ 5 dòng: `STATUS | FILES | CHECK | NOTES`.\n"
-        f"Yêu cầu:\n{prompt.strip()}"
-    )
+def _build_prompt(
+    project_name: str, role: str, task_id: str, prompt: str, resumed: bool = False,
+) -> str:
+    tag = f" *(Task #{task_id})*" if task_id and task_id not in ("adhoc", "batch", "async") else ""
+    head = f"📩 **Tin nhắn điều phối**{tag}" if resumed else f"📩 **Yêu cầu cho `{role}` ({project_name})**{tag}\nTuân thủ `AGENTS.md`."
+    foot = "_Trả lời ngắn gọn bằng Markdown xuống dòng rõ ràng (Trạng thái, Tệp, Kiểm tra, Bước tiếp); dừng nếu tool lỗi 2 lần._"
+    return f"{head}\n\n{prompt.strip()}\n\n---\n{foot}"
 
 
 def _summarize_output(raw: str, max_lines: int = 3) -> str:
@@ -62,7 +62,7 @@ def _build_cmd(
 ) -> list[str]:
     m, eff = _resolve_model_effort(model, effort, tier)
     prefix = [agy_bin, "-r", conversation_id] if conversation_id else [agy_bin]
-    return [*prefix, "-p", _build_prompt(proj_name, role, task_id, prompt), "--model", m, "--effort", eff]
+    return [*prefix, "-p", _build_prompt(proj_name, role, task_id, prompt, resumed=bool(conversation_id)), "--model", m, "--effort", eff]
 
 
 def _blocked_reply(project: str, role: str) -> dict[str, Any]:
