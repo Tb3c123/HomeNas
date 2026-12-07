@@ -7,15 +7,17 @@ import sys
 
 from shared.tools.kanboard_client.rpc_client import KanboardClient
 
-COLUMNS = ["Backlog", "Ready", "In Progress", "Waiting Review", "Done"]
-SWIMLANES = ["Director / General", "NAS Ops", "Media & Download", "Dev Studio"]
-AGENT_USERS = [
+CORE_USERS = [
     ("director", "Alex (Director)"),
-    ("dept-nas-ops", "Marcus (NAS Ops)"),
-    ("dept-media", "Elena (Media)"),
-    ("dept-dev", "Liam (Tech Secretary)"),
     ("watchdog", "Sentinel (Watchdog)"),
 ]
+PRESET_ROLES: dict[str, tuple[str, str, str]] = {
+    "dept-nas-ops": ("dept-nas-ops", "Marcus (NAS Ops)", "NAS Ops"),
+    "dept-media": ("dept-media", "Elena (Media)", "Media & Download"),
+    "tech-secretary": ("dept-dev", "Liam (Tech Secretary)", "Tech Secretary / Scripts"),
+}
+COLUMNS = ["Backlog", "Ready", "In Progress", "Waiting Review", "Done"]
+CORE_SWIMLANES = ["Director / General"]
 
 
 def read_api_token_from_sqlite(db_path: str = "/kanboard-data/db.sqlite") -> str:
@@ -25,9 +27,11 @@ def read_api_token_from_sqlite(db_path: str = "/kanboard-data/db.sqlite") -> str
         return str(row[0]) if row and row[0] else ""
 
 
-def ensure_agent_users(kb: KanboardClient, project_id: int) -> dict[str, int]:
+def ensure_agent_users(
+    kb: KanboardClient, project_id: int, extra_users: list[tuple[str, str]] | None = None,
+) -> dict[str, int]:
     user_ids: dict[str, int] = {}
-    for username, display_name in AGENT_USERS:
+    for username, display_name in [*CORE_USERS, *(extra_users or [])]:
         existing = kb.call("getUserByName", {"username": username})
         if existing and isinstance(existing, dict) and existing.get("id"):
             uid = int(existing["id"])
@@ -37,12 +41,7 @@ def ensure_agent_users(kb: KanboardClient, project_id: int) -> dict[str, int]:
             uid = int(
                 kb.call(
                     "createUser",
-                    {
-                        "username": username,
-                        "password": secrets.token_hex(16),
-                        "name": display_name,
-                        "role": "app-user",
-                    },
+                    {"username": username, "password": secrets.token_hex(16), "name": display_name, "role": "app-user"},
                 )
             )
         kb.call("addProjectUser", {"project_id": project_id, "user_id": uid, "role": "project-member"})
@@ -50,13 +49,19 @@ def ensure_agent_users(kb: KanboardClient, project_id: int) -> dict[str, int]:
     return user_ids
 
 
-def bootstrap_homenas_board(client: KanboardClient | None = None, project_name: str = "HomeNas Operations") -> int:
+def bootstrap_homenas_board(
+    client: KanboardClient | None = None,
+    project_name: str = "HomeNas Operations",
+    roles: list[tuple[str, str, str]] | None = None,
+) -> int:
+    """Create/update HomeNas board with Main (director) + watchdog and any selected roles."""
     kb = client or KanboardClient()
     projects = kb.call("getAllProjects") or []
     proj = next((p for p in projects if p["name"] == project_name), None)
     pid = int(proj["id"]) if proj else int(kb.call("createProject", {"name": project_name}))
     kb.call("addProjectUser", {"project_id": pid, "user_id": 1, "role": "project-manager"})
-    ensure_agent_users(kb, pid)
+    role_list = roles or []
+    ensure_agent_users(kb, pid, [(u, d) for u, d, _ in role_list])
 
     cols = kb.call("getColumns", {"project_id": pid}) or []
     by_title = {c["title"]: int(c["id"]) for c in cols}
@@ -79,7 +84,8 @@ def bootstrap_homenas_board(client: KanboardClient | None = None, project_name: 
     if "Default swimlane" in lane_map and "Director / General" not in lane_map:
         kb.call("updateSwimlane", {"project_id": pid, "swimlane_id": lane_map["Default swimlane"], "name": "Director / General"})
         lane_map["Director / General"] = lane_map.pop("Default swimlane")
-    for lane in SWIMLANES:
+    target_lanes = [*CORE_SWIMLANES, *(sw for _, _, sw in role_list if sw)]
+    for lane in target_lanes:
         if lane not in lane_map:
             kb.call("addSwimlane", {"project_id": pid, "name": lane})
     return pid
@@ -90,7 +96,7 @@ def main() -> int:
         print(read_api_token_from_sqlite())
         return 0
     pid = bootstrap_homenas_board()
-    print(f"[OK] Kanboard Project #{pid} 'HomeNas Operations' ready (5 columns, 4 swimlanes, 5 agent users).")
+    print(f"[OK] Kanboard Project #{pid} 'HomeNas Operations' ready (Main + Watchdog core).")
     return 0
 
 

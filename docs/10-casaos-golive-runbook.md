@@ -12,10 +12,14 @@
    python3 -m tools.media_ops.inspector_cli init-mirror --disk1 /mnt/disk1 --disk2 /mnt/disk2
    ```
 
-## 2. Triển khai Stack Docker qua CasaOS
+## 2. Triển khai Stack Docker & Khởi tạo Nhân sự trên CasaOS
+> Xem hướng dẫn cài đặt chi tiết từ A→Z (bao gồm Wizard chọn nhân sự `Main-First`) tại [`docs/13-quickstart-and-multi-project.md`](13-quickstart-and-multi-project.md).
+
 1. Khởi chạy Shared Platform (`kanboard`, `docker-proxy`, `homenas-watchdog`):
    ```bash
-   docker compose -f platform/docker-compose.yml up -d --build
+   ./platform/compose.sh up -d --build
+   python3 -m shared.tools.project_loader.bootstrap_workspace
+   python3 -m shared.tools.project_loader.setup_home
    ```
 2. Kết nối container `antigravity-cli` vào mạng `agy-net`:
    ```bash
