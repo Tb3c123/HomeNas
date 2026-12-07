@@ -7,7 +7,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from shared.tools.agy_dispatch.conversations import pick_conversation
+from shared.tools.agy_dispatch import conversations
 from shared.tools.agy_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
 from shared.tools.run_state.store import DEFAULT_RUNS_DIR, append_step, save_artifact
 
@@ -31,9 +31,7 @@ def _current_depth(env: dict[str, str] | None = None) -> int:
         return 0
 
 
-def _build_prompt(
-    project_name: str, role: str, task_id: str, prompt: str, resumed: bool = False,
-) -> str:
+def _build_prompt(project_name: str, role: str, task_id: str, prompt: str, resumed: bool = False) -> str:
     tag = f" *(Task #{task_id})*" if task_id and task_id not in ("adhoc", "batch", "async") else ""
     head = f"📩 **Tin nhắn điều phối**{tag}" if resumed else f"📩 **Yêu cầu cho `{role}` ({project_name})**{tag}\nTuân thủ `AGENTS.md`."
     foot = "_Trả lời ngắn gọn bằng Markdown xuống dòng rõ ràng (Trạng thái, Tệp, Kiểm tra, Bước tiếp); dừng nếu tool lỗi 2 lần._"
@@ -46,8 +44,7 @@ def _summarize_output(raw: str, max_lines: int = 3) -> str:
 
 
 def _is_rate_limited(stdout: str, stderr: str) -> bool:
-    blob = f"{stdout}\n{stderr}".lower()
-    return "429" in blob or "rate limit" in blob or "resource_exhausted" in blob
+    return any(k in f"{stdout}\n{stderr}".lower() for k in ("429", "rate limit", "resource_exhausted"))
 
 
 def _resolve_model_effort(model: str | None, effort: str | None, tier: str = "light") -> tuple[str, str]:
@@ -61,8 +58,9 @@ def _build_cmd(
     model: str | None, effort: str | None = None, tier: str = "light", conversation_id: str | None = None,
 ) -> list[str]:
     m, eff = _resolve_model_effort(model, effort, tier)
-    prefix = [agy_bin, "-r", conversation_id] if conversation_id else [agy_bin]
-    return [*prefix, "-p", _build_prompt(proj_name, role, task_id, prompt, resumed=bool(conversation_id)), "--model", m, "--effort", eff]
+    if conversation_id:
+        return [agy_bin, "-r", conversation_id, "-p", _build_prompt(proj_name, role, task_id, prompt, resumed=True), "--model", m, "--effort", eff]
+    return [agy_bin, "-p", _build_prompt(proj_name, role, task_id, prompt, resumed=False), "--model", m, "--effort", eff, "--project", proj_name]
 
 
 def _blocked_reply(project: str, role: str) -> dict[str, Any]:
@@ -80,11 +78,12 @@ def dispatch_call(
     if depth >= MAX_HOP_DEPTH:
         return _blocked_reply(project, role)
     proj = resolve_project(project, workspace_root=workspace_root)
-    cid, busy = pick_conversation(proj, role, agy_bin, conversation_id, new_session)
-    if busy:
-        return busy
     proj_dir = pathlib.Path(proj["dir"])
     state_base = runs_dir or (proj_dir / DEFAULT_RUNS_DIR)
+    cid, busy = conversations.pick_conversation(proj, role, agy_bin, conversation_id, new_session, state_base=state_base)
+    if busy:
+        return busy
+    before_ids = {c["id"] for c in conversations.list_conversations(agy_bin=agy_bin)} if not cid else set()
     cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model, effort, tier, cid)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
     try:
@@ -98,6 +97,8 @@ def dispatch_call(
             status, summary = "FAILED", _summarize_output(proc.stderr or proc.stdout or f"exit={proc.returncode}")
     except subprocess.TimeoutExpired as exc:
         status, raw_out, summary = "TIMEOUT", f"Timeout after {timeout}s: {exc}", f"Timed out after {timeout}s (fail-fast)."
+    if not cid and status == "DONE":
+        cid = conversations.record_new_conversation(state_base, role, before_ids, agy_bin=agy_bin)
     art = save_artifact(task_id, f"{role}-{int(time.time())}", raw_out, base_dir=state_base)
     append_step(task_id, step=depth + 1, action=f"dispatch:{proj['id']}:{role}", status=status.lower(), ref=art["ref"], note=summary, base_dir=state_base)
     icon = {"DONE": "✅", "RATE_LIMITED": "⏳", "TIMEOUT": "⏱️"}.get(status, "❌")
@@ -132,7 +133,7 @@ def dispatch_async(
     if depth >= MAX_HOP_DEPTH:
         return _blocked_reply(project, role)
     proj = resolve_project(project, workspace_root=workspace_root)
-    cid, busy = pick_conversation(proj, role, agy_bin, conversation_id, new_session)
+    cid, busy = conversations.pick_conversation(proj, role, agy_bin, conversation_id, new_session)
     if busy:
         return busy
     proj_dir = pathlib.Path(proj["dir"])

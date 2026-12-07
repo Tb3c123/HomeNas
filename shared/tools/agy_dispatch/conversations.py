@@ -1,5 +1,6 @@
 """Resolve existing Antigravity UI conversations via `agy conversations list`."""
 
+import json
 import pathlib
 import re
 import subprocess
@@ -35,16 +36,11 @@ def list_conversations(agy_bin: str = "agy", timeout: int = 10) -> list[dict[str
     try:
         proc = subprocess.run(
             [agy_bin, "conversations", "list"],
-            text=True,
-            capture_output=True,
-            timeout=timeout,
-            check=False,
+            text=True, capture_output=True, timeout=timeout, check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return []
-    if proc.returncode != 0:
-        return []
-    return parse_conversations_list(proc.stdout or "")
+    return parse_conversations_list(proc.stdout or "") if proc.returncode == 0 else []
 
 
 def _project_aliases(proj: dict[str, Any]) -> set[str]:
@@ -59,27 +55,62 @@ def _project_aliases(proj: dict[str, Any]) -> set[str]:
     return aliases
 
 
-def resolve_conversation(
-    proj: dict[str, Any], role: str, agy_bin: str = "agy"
-) -> dict[str, str] | None:
-    proj_keys = _project_aliases(proj)
-    role_key = role.strip().lower()
-    role_keys = set(ROLE_ALIASES.get(role_key, (role_key,)))
+def _load_map(state_base: pathlib.Path | None) -> dict[str, str]:
+    if not state_base:
+        return {}
+    p = state_base / "conversations.json"
+    if not p.is_file():
+        return {}
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_conversation_id(state_base: pathlib.Path | None, role: str, cid: str) -> None:
+    if not state_base or not cid:
+        return
+    state_base.mkdir(parents=True, exist_ok=True)
+    data = _load_map(state_base)
+    data[role.strip().lower()] = cid
+    (state_base / "conversations.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def record_new_conversation(
+    state_base: pathlib.Path | None, role: str, before_ids: set[str], agy_bin: str = "agy",
+) -> str | None:
     for conv in list_conversations(agy_bin=agy_bin):
-        tm = _TITLE_RE.match(conv["title"].lower())
-        if tm and tm.group(1).strip() in proj_keys and tm.group(2).strip() in role_keys:
-            return conv
+        if conv["id"] not in before_ids:
+            save_conversation_id(state_base, role, conv["id"])
+            return conv["id"]
     return None
 
 
+def resolve_conversation(
+    proj: dict[str, Any], role: str, agy_bin: str = "agy", state_base: pathlib.Path | None = None,
+) -> dict[str, str] | None:
+    convs = list_conversations(agy_bin=agy_bin)
+    proj_keys = _project_aliases(proj)
+    role_key = role.strip().lower()
+    role_keys = set(ROLE_ALIASES.get(role_key, (role_key,)))
+    for conv in convs:
+        tm = _TITLE_RE.match(conv["title"].lower())
+        if tm and tm.group(1).strip() in proj_keys and tm.group(2).strip() in role_keys:
+            return conv
+    saved_id = _load_map(state_base).get(role_key)
+    return next((c for c in convs if c["id"] == saved_id), None) if saved_id else None
+
+
 def pick_conversation(
-    proj: dict[str, Any], role: str, agy_bin: str, conversation_id: str | None, new_session: bool,
+    proj: dict[str, Any], role: str, agy_bin: str, conversation_id: str | None,
+    new_session: bool, state_base: pathlib.Path | None = None,
 ) -> tuple[str | None, dict[str, Any] | None]:
     if new_session:
         return None, None
     if conversation_id:
         return conversation_id, None
-    conv = resolve_conversation(proj, role, agy_bin=agy_bin)
+    conv = resolve_conversation(proj, role, agy_bin=agy_bin, state_base=state_base)
     if conv and conv.get("status") not in ("idle", ""):
         msg = f"Conversation '{conv['title']}' is {conv['status']}."
         return None, {"status": "BUSY", "project": proj["id"], "role": role, "summary": msg, "ref": None, "receipt": f"[⏳ BUSY | {proj['id']}:{role}] {msg}"}

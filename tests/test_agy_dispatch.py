@@ -137,8 +137,9 @@ class AgyDispatchTests(unittest.TestCase):
             busy = dispatch_call("homenas", "dept-media", "Check queue", workspace_root=ws, agy_bin=str(fake_agy))
             self.assertEqual(busy["status"], "BUSY")
             fresh = dispatch_call("homemanager", "lead", "Fresh", new_session=True, workspace_root=ws, agy_bin=str(fake_agy))
-            self.assertIsNone(fresh["conversation_id"])
             self.assertNotIn("-r ", fresh["summary"])
+            full_fresh = read_artifact(fresh["ref"], base_dir=ws / "HomeManager" / ".state" / "runs")
+            self.assertIn("--project HomeManager", full_fresh)
 
 
 if __name__ == "__main__":

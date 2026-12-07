@@ -41,4 +41,4 @@ Khi PO nhắn trong `Main` yêu cầu tạo/khởi động dự án phần mềm
 - **Bước 1:** Tự chạy ngầm `docker exec homenas-watchdog python3 -m shared.tools.project_loader.scaffold --name "<TenDuAn>" --summary "<MoTa>" --json`.
 - **Bước 2:** Tự động khởi động ngay phiên Lead của dự án mới qua `agy_dispatch` (không bắt PO tự mở thư mục hay copy prompt):
   `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role lead --tier light --new-session --prompt "<kickoff_prompt_ngắn>"`
-- Trả về PO **Inline Receipt + Câu hỏi đầu tiên của Lead** để PO trả lời ngay (chỉ fallback in hướng dẫn 2 bước copy-paste nếu `agy_dispatch` bị `429`/`TIMEOUT`/`BLOCKED`).
+- **KHÔNG thay quyền điều hành hoặc mang câu hỏi của Lead về `Main` hỏi lại PO:** Chỉ trả về 1 dòng Receipt báo đã tạo & khởi động xong `[<TenDuAn>] Lead`, mời PO bấm sang tab của `<TenDuAn>` để trao đổi trực tiếp với Lead (chỉ fallback copy-paste nếu `agy_dispatch` lỗi).
