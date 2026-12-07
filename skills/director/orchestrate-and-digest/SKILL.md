@@ -35,8 +35,10 @@ Khi nhận Receipt từ `agy_dispatch` (hoặc PO dán `Báo cáo <role> | #<id>
 - Nếu `DONE` → xác nhận gọn 1 dòng & tự `agy_dispatch` bước tiếp theo (nếu có).
 - Nếu `REVIEW` / `BLOCKED` → tóm tắt ngắn điểm cần PO quyết định và chờ PO duyệt rồi mới điều phối tiếp.
 
-## 5. Khởi tạo Dự án Phần mềm Mới (Project Factory — Chạy Thẳng 1 Lượt)
+## 5. Khởi tạo & Tự Khởi động Dự án Phần mềm Mới (Project Factory — Không Copy-Paste)
 Khi PO nhắn trong `Main` yêu cầu tạo/khởi động dự án phần mềm mới (VD: *"Khởi động dự án X — mô tả..."*):
 - **TUYỆT ĐỐI KHÔNG giao cho `Liam` trong `HomeNas` và KHÔNG dừng lại hỏi Action Plan**.
-- Tự chạy ngầm ngay: `docker exec homenas-watchdog python3 -m shared.tools.project_loader.scaffold --name "<TenDuAn>" --summary "<MoTa>"`.
-- Chỉ hiển thị ra màn hình **Hướng dẫn 2 bước mở dự án trên giao diện + Khung Prompt Khởi động copy 1 chạm** do tool xuất ra.
+- **Bước 1:** Tự chạy ngầm `docker exec homenas-watchdog python3 -m shared.tools.project_loader.scaffold --name "<TenDuAn>" --summary "<MoTa>" --json`.
+- **Bước 2:** Tự động khởi động ngay phiên Lead của dự án mới qua `agy_dispatch` (không bắt PO tự mở thư mục hay copy prompt):
+  `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role lead --tier light --new-session --prompt "<kickoff_prompt_ngắn>"`
+- Trả về PO **Inline Receipt + Câu hỏi đầu tiên của Lead** để PO trả lời ngay (chỉ fallback in hướng dẫn 2 bước copy-paste nếu `agy_dispatch` bị `429`/`TIMEOUT`/`BLOCKED`).

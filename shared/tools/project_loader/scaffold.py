@@ -2,6 +2,7 @@
 """Project Factory Scaffolder: Spins up an isolated 11-Agent Dev Project & Kickoff Prompt."""
 
 import argparse
+import json
 import pathlib
 import re
 import sys
@@ -119,7 +120,7 @@ def scaffold_project(
         encoding="utf-8",
     )
     prompt = build_kickoff_prompt(name, proj_dir, kb_pid, summary)
-    return {"project_dir": str(proj_dir), "kanboard_project_id": kb_pid, "kickoff_prompt": prompt}
+    return {"slug": slug.lower(), "project_dir": str(proj_dir), "kanboard_project_id": kb_pid, "kickoff_prompt": prompt}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -128,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--summary", default="")
     parser.add_argument("--workspace-root", default="/mnt/disk1/Workspace")
     parser.add_argument("--skip-kanboard", action="store_true")
+    parser.add_argument("--json", action="store_true", dest="as_json")
     args = parser.parse_args(argv)
     res = scaffold_project(
         name=args.name,
@@ -135,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         workspace_root=pathlib.Path(args.workspace_root),
         skip_kanboard=args.skip_kanboard,
     )
-    print(res["kickoff_prompt"])
+    print(json.dumps(res, ensure_ascii=False) if args.as_json else res["kickoff_prompt"])
     return 0
 
 
