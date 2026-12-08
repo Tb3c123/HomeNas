@@ -40,7 +40,7 @@ def bootstrap_workspace_shared(
 ) -> dict[str, Any]:
     homenas_dir = workspace_root / homenas_name
     shared_src = homenas_dir / "shared"
-    dev_skills_src = homenas_dir / "skills" / "dept-dev"
+    dev_skills_src = shared_src / "dev_skills"
 
     ws_shared_link = workspace_root / "shared"
     skills_bridge_link = shared_src / "skills" / "dept-dev"

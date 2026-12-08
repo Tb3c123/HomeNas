@@ -69,14 +69,16 @@ class ProjectScaffoldTests(unittest.TestCase):
             self.assertEqual(audit_repository(proj_dir), [])
 
     def test_bootstrap_workspace_shared_symlinks_and_legacy_child_migration(self) -> None:
-        from shared.tools.project_loader.bootstrap_workspace import bootstrap_workspace_shared
+        from shared.tools.project_loader.bootstrap_workspace import (
+            bootstrap_workspace_shared,
+        )
 
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             ws = pathlib.Path(tmp)
             (ws / "HomeNas" / "shared" / "templates").mkdir(parents=True)
-            (ws / "HomeNas" / "skills" / "dept-dev").mkdir(parents=True)
+            (ws / "HomeNas" / "shared" / "dev_skills").mkdir(parents=True)
             (ws / "HomeNas" / "shared" / "templates" / "DEV_TEAM_RULES.md").write_text("# Rules\n", encoding="utf-8")
-            (ws / "HomeNas" / "skills" / "dept-dev" / "CATALOG.md").write_text("# Catalog\n", encoding="utf-8")
+            (ws / "HomeNas" / "shared" / "dev_skills" / "CATALOG.md").write_text("# Catalog\n", encoding="utf-8")
 
             child = ws / "stochastic-matrix-lab"
             child.mkdir()

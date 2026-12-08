@@ -4,7 +4,7 @@ import importlib.util
 import pathlib
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
-SKILLS_DIR = REPO_ROOT / "skills" / "dept-dev"
+SKILLS_DIR = REPO_ROOT / "shared" / "dev_skills"
 
 EXPECTED_SKILLS = {
     # 1. Process, Product & Systems Architecture (16)

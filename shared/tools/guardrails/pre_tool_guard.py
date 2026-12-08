@@ -32,7 +32,7 @@ FORBIDDEN_PATTERNS = [
 
 
 def _is_skill_markdown(path: pathlib.Path) -> bool:
-    return path.name == "SKILL.md" and "skills" in path.parts
+    return path.name == "SKILL.md" and ("skills" in path.parts or "dev_skills" in path.parts)
 
 
 def _is_extended_markdown(path: pathlib.Path) -> bool:

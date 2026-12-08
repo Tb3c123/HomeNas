@@ -22,7 +22,7 @@ def is_canonical_skill_path(skill_md: pathlib.Path, root: pathlib.Path) -> bool:
         rel_parts = skill_md.resolve().relative_to(root.resolve()).parts
     except ValueError:
         rel_parts = skill_md.parts
-    return "skills" in rel_parts
+    return "skills" in rel_parts or "dev_skills" in rel_parts
 
 
 def run_skillevaluator_tier1(skill_dir: pathlib.Path, evaluator_bin: str = "skillevaluator", timeout: int = 30) -> list[str]:
