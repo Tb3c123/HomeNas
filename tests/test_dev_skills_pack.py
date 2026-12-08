@@ -12,15 +12,15 @@ EXPECTED_SKILLS = {
     "architecture-patterns", "improve-codebase-architecture", "domain-modeling",
     "api-design-principles", "microservices-patterns", "event-sourcing-architect",
     "performance-engineer", "monorepo-architect", "docs-architect", "writing-for-agents", "viet-nhu-nguoi",
-    # 2. UI/UX Pro & Interaction Design (16)
-    "ui-ux-designer", "design-md-system", "frontend-aesthetic-design", "design-tokens-oklch",
+    # 2. UI/UX Pro & Interaction Design (17)
+    "ui-ux-designer", "design-md-system", "gemini-frontend-design", "frontend-aesthetic-design", "design-tokens-oklch",
     "typography-and-hierarchy", "tailwind-design-system", "web-interaction-motion",
     "ui-critique-and-polish", "ux-copywriting-microcopy", "forms-and-validation-ux",
     "responsive-layout-architecture", "react-composition-patterns",
     "data-visualization-ux", "interactive-canvas-svg-ui",
     "web-performance-core-vitals", "accessibility-compliance-accessibility-audit",
-    # 3. Scientific Research, Math & Algorithms (17)
-    "scientific-research-synthesis", "research-ideation-methodology",
+    # 3. Scientific Research, Math & Algorithms (18)
+    "deep-research", "scientific-research-synthesis", "research-ideation-methodology",
     "academic-paper-writing", "autoresearch-experiment-loop",
     "algorithm-design-complexity", "combinatorial-optimization",
     "mathematical-stochastic-modeling", "numerical-computing-vectorization",
@@ -51,7 +51,7 @@ EXPECTED_SKILLS = {
 
 
 def test_dev_skills_pack_completeness_and_frontmatter():
-    assert len(EXPECTED_SKILLS) == 99
+    assert len(EXPECTED_SKILLS) == 101
     found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
     assert EXPECTED_SKILLS.issubset(found), f"Missing skills: {EXPECTED_SKILLS - found}"
 

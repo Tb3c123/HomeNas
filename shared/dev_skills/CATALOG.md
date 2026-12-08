@@ -1,6 +1,6 @@
-# Dev Team Skill Catalog (Lazy-Load Index — 99 Skills)
+# Dev Team Skill Catalog (Lazy-Load Index — 101 Skills)
 
-> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `model: inherit` (bản gốc MIT/Apache-2.0 hoặc tinh gọn `<= 60` dòng, kiểm chuẩn `<= 1000` dòng / 64 KB), tuyển chọn 100% không trùng lặp (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`).
+> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `model: inherit` (bản gốc MIT/Apache-2.0 hoặc tinh gọn `<= 60` dòng, kiểm chuẩn `<= 1000` dòng / 64 KB), tuyển chọn 100% không trùng lặp (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`, `google-gemini/demolab`).
 
 ## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (16 Skills)
 | Skill (`skills/dept-dev/<name>/SKILL.md`) | Trọng tâm |
@@ -22,11 +22,12 @@
 | `writing-for-agents` | Viết `AGENTS.md`/`SKILL.md` cô đọng, ít tốn token, dễ kiểm chứng |
 | `viet-nhu-nguoi` | Viết & biên tập tiếng Việt tự nhiên (bỏ giọng AI), `scan.py` & `check_facts.py` |
 
-## 2. UI/UX Sạch, Đẹp & Tương Tác Chuẩn (16 Skills)
+## 2. UI/UX Sạch, Đẹp & Tương Tác Chuẩn (17 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
 | `ui-ux-designer` | User flow, wireframe, IA, trạng thái component cơ bản |
 | `design-md-system` | Thiết lập `./DESIGN.md` từ `getdesign.md` (MIT) / Google Stitch trước khi dựng UI |
+| `gemini-frontend-design` | Thiết kế web/app tinh chỉnh riêng cho Gemini 4: layout, màu, type, motion (bản gốc) |
 | `frontend-aesthetic-design` | Thẩm mỹ có chủ đích, chống "AI slop", visual hierarchy sạch |
 | `design-tokens-oklch` | Hệ màu OKLCH đều mắt, tinted neutrals, dark/light surface |
 | `typography-and-hierarchy` | Font pairing, modular scale, measure `45–75ch`, `tabular-nums` |
@@ -42,9 +43,10 @@
 | `web-performance-core-vitals` | Tối ưu LCP, INP, CLS, code-splitting & virtualized lists |
 | `accessibility-compliance-accessibility-audit` | WCAG 2.1 AA, keyboard/focus traps, ARIA, contrast |
 
-## 3. Nghiên cứu Khoa học, Toán & Thuật toán (17 Skills)
+## 3. Nghiên cứu Khoa học, Toán & Thuật toán (18 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
+| `deep-research` | Nghiên cứu sâu đa luồng subagent, kiểm chứng nguồn gốc & trích dẫn (bản gốc) |
 | `scientific-research-synthesis` | Tổng hợp tài liệu có dẫn chứng, tách fact vs. assumption |
 | `research-ideation-methodology` | Đặt câu hỏi nghiên cứu, thiết kế baseline, ablation & validity |
 | `academic-paper-writing` | Cấu trúc paper/báo cáo kỹ thuật, ký hiệu toán LaTeX, limitations |
