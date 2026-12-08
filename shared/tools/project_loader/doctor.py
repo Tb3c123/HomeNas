@@ -38,6 +38,7 @@ def run_doctor(
     for label, cmd in [
         ("python3", ["python3", "--version"]),
         ("git", ["git", "--version"]),
+        ("node", ["node", "--version"]),
         ("pytest", ["python3", "-m", "pytest", "--version"]),
         ("ruff", ["ruff", "--version"]),
         ("agy", [agy_bin, "--version"]),

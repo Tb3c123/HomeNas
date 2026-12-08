@@ -92,6 +92,7 @@ def scaffold_project(
     (proj_dir / "project.yaml").write_text(
         f"project:\n  id: {slug.lower()}\n  name: \"{name}\"\n  kanboard_project_id: {kb_pid}\n"
         f"  shared_rules: \"/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md\"\n"
+        f"  plugins: [\"agy-fast\"]\n"
         f"  constraints:\n    max_lines_per_file: 150\n    max_retry_loops: 2\n"
         f"memory:\n  user_profile: \"/mnt/disk1/Workspace/shared/memory/USER.md\"\n"
         f"  project_memory: \"./memory/MEMORY.md\"\n"
