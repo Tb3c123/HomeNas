@@ -20,7 +20,7 @@ Tệp này định hướng mọi phiên chat `agy` mở tại `/mnt/disk1/Works
   `python3 /mnt/disk1/Workspace/shared/tools/agy_dispatch/cli.py call --project <slug> --role <role> --task-id <id> --tier light --prompt "<nội dung>"` (dùng `--async` nếu > 2 phút, `batch --max-workers 2` cho tối đa 2 việc song song).
 - **Đầu phiên `director` (`Main`):** Chạy `docker exec homenas-watchdog python3 -m shared.tools.kanboard_client.cli digest --unread`. Nếu rỗng chỉ in `[ℹ️ IDLE] Không có thông báo/task mới.`.
 - **Sau khi `director` tạo Task mới hoặc Sub-Chat hoàn tất tác vụ:**
-  - Mặc định gọi `agy_dispatch` (kèm ghi Comment ≤ 5 dòng lên Kanboard nếu có thẻ `#<id>`) và chỉ in **Inline Compact Receipt (1–2 dòng)**:
+  - Mặc định gọi `agy_dispatch` (kèm ghi Comment ≤ 5 dòng lên Kanboard nếu có thẻ `#<id>`) và chỉ in **Inline Compact Receipt đứng riêng 1 dòng, xuống 1 dòng trống** rồi mới viết nội dung trả lời:
     `[✅ DONE | #<id> | <role>]` / `[⚠️ REVIEW | #<id> | <role>]` / `[❌ BLOCKED | #<id> | <role>]` / `[⏳ QUEUED | #<id> | <role>]`
   - **Chỉ xuất Prompt copy 1 chạm (Fallback)** khi `agy_dispatch` trả `BLOCKED` (`depth >= 2`), `RATE_LIMITED` (`429`), `TIMEOUT`, hoặc tác vụ sửa đổi hệ thống cần PO duyệt trực tiếp trong tab UI đích (`📌 Dán vào khung [...]` / `📤 Dán lại vào khung [Main]:`).
 
