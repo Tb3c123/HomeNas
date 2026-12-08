@@ -25,6 +25,7 @@ def discover_projects(workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT) -> 
             "name": str(info.get("name") or entry.name),
             "dir": str(entry.resolve()),
             "kanboard_project_id": int(info.get("kanboard_project_id") or 0),
+            "plugins": list(info.get("plugins") or []),
         }
     return projects
 

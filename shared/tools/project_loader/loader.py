@@ -47,12 +47,16 @@ def load_project_manifest(manifest_path: pathlib.Path) -> dict[str, Any]:
             else:
                 depts[cur_dept][k] = v.strip('"').strip("'")
 
+    plugins_raw = _find_val("plugins", "[]")
+    plugins = [x.strip().strip('"').strip("'") for x in plugins_raw.strip("[]").split(",") if x.strip()] if plugins_raw.startswith("[") else []
+
     return {
         "id": project_id,
         "name": name,
         "kanboard_project_id": kb_pid,
         "max_lines_per_file": max_lines,
         "max_retry_loops": max_loops,
+        "plugins": plugins,
         "departments": depts,
     }
 

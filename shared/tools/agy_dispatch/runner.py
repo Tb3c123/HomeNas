@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from shared.tools.agy_dispatch import conversations
+from shared.tools.agy_dispatch.plugins import temporary_plugins
 from shared.tools.agy_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
 from shared.tools.run_state.store import DEFAULT_RUNS_DIR, append_step, save_artifact
 
@@ -22,7 +23,6 @@ TIER_PRESETS: dict[str, tuple[str, str]] = {
     "deep": ("gemini-4-neon", "medium"),
     "carbon": ("gemini-4-carbon", "medium"),
 }
-
 
 def _current_depth(env: dict[str, str] | None = None) -> int:
     try:
@@ -62,11 +62,9 @@ def _build_cmd(
         return [agy_bin, "-r", conversation_id, "-p", _build_prompt(proj_name, role, task_id, prompt, resumed=True), "--model", m, "--effort", eff]
     return [agy_bin, "-p", _build_prompt(proj_name, role, task_id, prompt, resumed=False), "--model", m, "--effort", eff, "--project", proj_name]
 
-
 def _blocked_reply(project: str, role: str) -> dict[str, Any]:
     msg = f"Max hop depth ({MAX_HOP_DEPTH}) reached; refusing recursive dispatch."
     return {"status": "BLOCKED", "project": project, "role": role, "summary": msg, "ref": None, "receipt": f"[❌ BLOCKED | {project}:{role}] {msg}"}
-
 
 def dispatch_call(
     project: str, role: str, prompt: str, task_id: str = "adhoc", model: str | None = None,
@@ -86,17 +84,18 @@ def dispatch_call(
     before_ids = {c["id"] for c in conversations.list_conversations(agy_bin=agy_bin)} if not cid else set()
     cmd = _build_cmd(agy_bin, proj["name"], role, task_id, prompt, model, effort, tier, cid)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
-    try:
-        proc = subprocess.run(cmd, cwd=str(proj_dir), env=env, text=True, capture_output=True, timeout=timeout, check=False)
-        raw_out = (proc.stdout or "") + (f"\n[STDERR]\n{proc.stderr}" if proc.stderr else "")
-        if _is_rate_limited(proc.stdout or "", proc.stderr or ""):
-            status, summary = "RATE_LIMITED", "HTTP 429 rate limit hit (fail-fast, 0 retries)."
-        elif proc.returncode == 0:
-            status, summary = "DONE", _summarize_output(proc.stdout or "")
-        else:
-            status, summary = "FAILED", _summarize_output(proc.stderr or proc.stdout or f"exit={proc.returncode}")
-    except subprocess.TimeoutExpired as exc:
-        status, raw_out, summary = "TIMEOUT", f"Timeout after {timeout}s: {exc}", f"Timed out after {timeout}s (fail-fast)."
+    with temporary_plugins(agy_bin, proj.get("plugins") or [], active=(task_id != "batch")):
+        try:
+            proc = subprocess.run(cmd, cwd=str(proj_dir), env=env, text=True, capture_output=True, timeout=timeout, check=False)
+            raw_out = (proc.stdout or "") + (f"\n[STDERR]\n{proc.stderr}" if proc.stderr else "")
+            if _is_rate_limited(proc.stdout or "", proc.stderr or ""):
+                status, summary = "RATE_LIMITED", "HTTP 429 rate limit hit (fail-fast, 0 retries)."
+            elif proc.returncode == 0:
+                status, summary = "DONE", _summarize_output(proc.stdout or "")
+            else:
+                status, summary = "FAILED", _summarize_output(proc.stderr or proc.stdout or f"exit={proc.returncode}")
+        except subprocess.TimeoutExpired as exc:
+            status, raw_out, summary = "TIMEOUT", f"Timeout after {timeout}s: {exc}", f"Timed out after {timeout}s (fail-fast)."
     if not cid and status == "DONE":
         cid = conversations.record_new_conversation(state_base, role, before_ids, agy_bin=agy_bin)
     art = save_artifact(task_id, f"{role}-{int(time.time())}", raw_out, base_dir=state_base)
