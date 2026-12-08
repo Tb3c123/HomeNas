@@ -2,6 +2,9 @@
   "skills": {
     "deep-research": {"mode": "verbatim", "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/skills/deep-research/SKILL.md"},
     "gemini-frontend-design": {"mode": "verbatim", "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/skills/gemini-frontend-design/SKILL.md"},
+    "gemini-api": {"mode": "verbatim", "url": "https://raw.githubusercontent.com/google/skills/main/skills/cloud/gemini-api/SKILL.md"},
+    "gemini-interactions-api": {"mode": "verbatim", "url": "https://raw.githubusercontent.com/google/skills/main/skills/cloud/gemini-interactions-api/SKILL.md"},
+    "developing-genkit-python": {"mode": "verbatim", "url": "https://raw.githubusercontent.com/google/skills/main/skills/cloud/developing-genkit-python/SKILL.md"},
     "exploratory-data-analysis": {"mode": "verbatim", "url": "https://raw.githubusercontent.com/K-Dense-AI/scientific-agent-skills/main/skills/exploratory-data-analysis/SKILL.md"},
     "matplotlib": {"mode": "verbatim", "url": "https://raw.githubusercontent.com/K-Dense-AI/scientific-agent-skills/main/skills/matplotlib/SKILL.md"},
     "networkx": {"mode": "verbatim", "url": "https://raw.githubusercontent.com/K-Dense-AI/scientific-agent-skills/main/skills/networkx/SKILL.md"},

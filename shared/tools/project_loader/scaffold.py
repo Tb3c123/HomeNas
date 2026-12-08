@@ -59,7 +59,7 @@ def build_kickoff_prompt(project_name: str, project_dir: pathlib.Path, kb_projec
         f"```text\n"
         f"Chào đội ngũ! Hãy khởi động dự án {project_name} (Kanboard Project #{kb_project_id}) theo tệp AGENTS.md trong thư mục này và tệp luật gốc /mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md.\n"
         f"Mục tiêu sản phẩm của tôi: {goal}.\n"
-        f"Hãy xác nhận đã nạp AGENTS.md, DEV_TEAM_RULES.md, USER.md cùng mục lục 101 skills tại /mnt/disk1/Workspace/shared/skills/dept-dev/CATALOG.md; tự đánh giá xem dự án có cần cài thêm plugin `agy plugin install https://github.com/obra/superpowers` (chỉ cài nếu là dự án phức tạp nhiều module) hoặc `scenario-labs/skills` (chỉ nếu là Game/3D/AI Media) rồi báo PO và đặt câu hỏi đầu tiên ở Phase 1 - Bước 1.1.\n"
+        f"Hãy xác nhận đã nạp AGENTS.md, DEV_TEAM_RULES.md, USER.md cùng mục lục 104 skills tại /mnt/disk1/Workspace/shared/skills/dept-dev/CATALOG.md; tự đánh giá xem dự án có cần cài thêm plugin `agy plugin install https://github.com/obra/superpowers` (chỉ cài nếu là dự án phức tạp nhiều module) hoặc `scenario-labs/skills` (chỉ nếu là Game/3D/AI Media) rồi báo PO và đặt câu hỏi đầu tiên ở Phase 1 - Bước 1.1.\n"
         f"```"
     )
 
@@ -107,7 +107,7 @@ def scaffold_project(
     )
     (proj_dir / "AGENTS.md").write_text(
         f"# {name} — Project Identity (`AGENTS.md`)\n\n"
-        f"> **BẮT BUỘC ĐẦU PHIÊN:** Đọc ngay tệp luật gốc `/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md` để nạp quy trình 11 Micro-Agents, mục lục 101 Skills (`/mnt/disk1/Workspace/shared/skills/dept-dev/CATALOG.md`) và toàn bộ Guardrails mới nhất.\n\n"
+        f"> **BẮT BUỘC ĐẦU PHIÊN:** Đọc ngay tệp luật gốc `/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md` để nạp quy trình 11 Micro-Agents, mục lục 104 Skills (`/mnt/disk1/Workspace/shared/skills/dept-dev/CATALOG.md`) và toàn bộ Guardrails mới nhất.\n\n"
         f"- **Định danh Dự án:** `{slug.lower()}` (`{name}`) — Bộ nhớ riêng: `./memory/MEMORY.md`.\n"
         f"- **Đánh giá Plugin khi Khởi động:** Lead tự đánh giá quy mô để đề xuất PO bật hoặc bỏ qua `agy plugin install https://github.com/obra/superpowers` (chỉ bật cho dự án lớn, giữ nhẹ ngữ cảnh) và chỉ gợi ý `scenario-labs/skills` nếu làm Game/3D/AI Media.\n"
         f"- **Hệ thống Thiết kế (`DESIGN.md`):** Nếu có `./DESIGN.md` tại gốc dự án, `dev-ux-ui`/`dev-frontend` bắt buộc đọc và bám sát trước khi dựng Prototype/UI (dùng skill `design-md-system`).\n"

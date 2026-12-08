@@ -1,6 +1,6 @@
-# Dev Team Skill Catalog (Lazy-Load Index — 101 Skills)
+# Dev Team Skill Catalog (Lazy-Load Index — 104 Skills)
 
-> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `model: inherit` (bản gốc MIT/Apache-2.0 hoặc tinh gọn `<= 60` dòng, kiểm chuẩn `<= 1000` dòng / 64 KB), tuyển chọn 100% không trùng lặp (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`, `google-gemini/demolab`).
+> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `model: inherit` (bản gốc MIT/Apache-2.0 hoặc tinh gọn `<= 60` dòng, kiểm chuẩn `<= 1000` dòng / 64 KB), tuyển chọn 100% không trùng lặp (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`, `google-gemini/demolab`, `google/skills`).
 
 ## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (16 Skills)
 | Skill (`skills/dept-dev/<name>/SKILL.md`) | Trọng tâm |
@@ -65,9 +65,12 @@
 | `exploratory-data-analysis` | Khám phá phân phối dữ liệu, tương quan & drift (bản gốc) |
 | `matplotlib` | Vẽ biểu đồ phân tích, phân phối & chẩn đoán hội tụ (bản gốc) |
 
-## 4. AI, Machine Learning & LLM Engineering (13 Skills)
+## 4. AI, Machine Learning & LLM Engineering (16 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
+| `gemini-api` | Gọi Gemini API chuẩn mới qua `google-genai` SDK (bản gốc) |
+| `gemini-interactions-api` | Agent nhiều bước với `previous_interaction_id` & background (bản gốc) |
+| `developing-genkit-python` | Dựng flow/tool AI với Genkit Python (bản gốc) |
 | `ml-modeling-classical` | Tabular ML, sklearn pipeline chống leakage, GBDT, calibration |
 | `scikit-learn` | Hướng dẫn đầy đủ sklearn: preprocessing, CV, pipelines (bản gốc) |
 | `deep-learning-pytorch` | PyTorch architecture, shape contracts, AMP/bf16, grad clipping |

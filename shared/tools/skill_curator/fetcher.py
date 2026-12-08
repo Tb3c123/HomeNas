@@ -24,6 +24,9 @@ CURATED_SKILL_SOURCES: dict[str, str] = {
     "mcp-builder": "https://raw.githubusercontent.com/anthropics/skills/main/skills/mcp-builder/SKILL.md",
     "frontend-design": "https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/SKILL.md",
     "webapp-testing": "https://raw.githubusercontent.com/anthropics/skills/main/skills/webapp-testing/SKILL.md",
+    "google-cloud-recipe-auth": "https://raw.githubusercontent.com/google/skills/main/skills/cloud/google-cloud-recipe-auth/SKILL.md",
+    "developing-genkit-js": "https://raw.githubusercontent.com/google/skills/main/skills/cloud/developing-genkit-js/SKILL.md",
+    "developing-genkit-go": "https://raw.githubusercontent.com/google/skills/main/skills/cloud/developing-genkit-go/SKILL.md",
 }
 
 DANGEROUS_SKILL_PATTERNS = [

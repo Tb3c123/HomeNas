@@ -26,7 +26,8 @@ EXPECTED_SKILLS = {
     "mathematical-stochastic-modeling", "numerical-computing-vectorization",
     "time-series-forecasting", "pymc", "statistical-analysis", "statistical-power",
     "statsmodels", "sympy", "networkx", "exploratory-data-analysis", "matplotlib",
-    # 4. AI, Machine Learning & LLM Engineering (13)
+    # 4. AI, Machine Learning & LLM Engineering (16)
+    "gemini-api", "gemini-interactions-api", "developing-genkit-python",
     "ml-modeling-classical", "scikit-learn", "deep-learning-pytorch", "llm-finetuning-post-training",
     "ai-inference-optimization", "multimodal-vision-audio-ai",
     "ai-safety-guardrails-alignment", "vector-hybrid-search-engineering",
@@ -51,7 +52,7 @@ EXPECTED_SKILLS = {
 
 
 def test_dev_skills_pack_completeness_and_frontmatter():
-    assert len(EXPECTED_SKILLS) == 101
+    assert len(EXPECTED_SKILLS) == 104
     found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
     assert EXPECTED_SKILLS.issubset(found), f"Missing skills: {EXPECTED_SKILLS - found}"
 
