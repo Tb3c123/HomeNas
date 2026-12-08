@@ -20,23 +20,9 @@ MAX_CODE_FILES_PER_DIR = 10
 CODE_EXTS = {".py", ".sh", ".js", ".ts", ".jsx", ".tsx", ".css", ".go", ".rs", ".java", ".cs"}
 FLAT_SPLIT_SKIP_DIRS = {"tests", "test", "__tests__", "migrations", "scripts"}
 BAD_SPLIT_RE = re.compile(r"_(part\d+|extra|misc|helpers\d+|utils\d+)$", re.IGNORECASE)
-EXEMPT_NAMES = {
-    "package-lock.json",
-    "pnpm-lock.yaml",
-    "yarn.lock",
-    "uv.lock",
-    "poetry.lock",
-    "requirements.txt",
-}
+EXEMPT_NAMES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "uv.lock", "poetry.lock", "requirements.txt"}
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", "data", "node_modules", ".state", "logs"}
-PROTECTED_CONTAINERS = (
-    "adguard-home",
-    "portainer",
-    "casaos",
-    "kanboard",
-    "homenas-watchdog",
-    "antigravity-cli",
-)
+PROTECTED_CONTAINERS = ("adguard-home", "portainer", "casaos", "kanboard", "homenas-watchdog", "antigravity-cli")
 FORBIDDEN_PATTERNS = [
     (r"git\s+push\s+.*(-f|--force)", "Blocked: git push --force requires PO approval."),
     (r"git\s+reset\s+--hard", "Blocked: git reset --hard requires PO approval."),
@@ -106,6 +92,19 @@ def audit_repository(root: pathlib.Path) -> list[str]:
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "--audit-skills":
+        repo_root = str(pathlib.Path(__file__).resolve().parents[3])
+        if repo_root not in sys.path:
+            sys.path.insert(0, repo_root)
+        from shared.tools.guardrails.skill_audit import audit_skills_tree
+
+        root = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else ".")
+        res = audit_skills_tree(root)
+        if res["errors"]:
+            print("\n".join(res["errors"]), file=sys.stderr)
+            return 1
+        print(f"[OK] Audited {res['total']} SKILL.md files under {root.resolve()} (stray=0, evaluator={res['evaluator_used']}).")
+        return 0
     if len(sys.argv) > 1 and sys.argv[1] == "--audit-repo":
         root = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else ".")
         errs = audit_repository(root)

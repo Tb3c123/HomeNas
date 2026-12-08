@@ -3,7 +3,8 @@
 import pathlib
 import re
 import urllib.request
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from shared.tools.guardrails.pre_tool_guard import (
     MAX_LINES,
@@ -97,4 +98,10 @@ def fetch_and_stage_skill(
     dest = skills_root / dept / skill_name / "SKILL.md"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(content, encoding="utf-8")
+    from shared.tools.guardrails.skill_audit import run_skillevaluator_tier1
+
+    eval_issues = run_skillevaluator_tier1(dest.parent)
+    if eval_issues:
+        dest.unlink(missing_ok=True)
+        return {"staged": False, "skill": skill_name, "issues": eval_issues, "warnings": warnings, "lines": line_count}
     return {"staged": True, "skill": skill_name, "path": str(dest), "lines": line_count, "warnings": warnings}

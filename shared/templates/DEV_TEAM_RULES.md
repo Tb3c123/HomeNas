@@ -21,7 +21,7 @@
 ## 3. Ràng buộc Cứng & Tự học Minh bạch (Hard Guardrails)
 1. **Trần cứng Toàn Dự Án:** Mọi file (`code`, `docs`, `test`, `script`, `CSS`, skill tự viết nội bộ) đều **`<= 150 dòng`** (cấm nén dòng bằng `;`). Riêng `skills/**/SKILL.md` nguồn ngoài nạp qua sàng lọc 2 bước (HomeNas Manager `:8090` / `fetcher.py`) và tệp `DESIGN.md` chuẩn `getdesign.md` / Google Stitch được phép tối đa **`<= 1000 dòng / 64 KB`** (chặn cứng `curl|sh`, `rm -rf`, `git --force`, dừng 6 container lõi, `/etc/shadow`, prompt injection). Kiểm tra bằng:
    `PYTHONDONTWRITEBYTECODE=1 python3 /mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py --audit-repo .`
-2. **Bảo vệ SSD NVMe & Tránh Nghẽn USB HDD:** Mọi lệnh test/build/cache/SQLite test đều đẩy vào `/tmp` (`PYTHONDONTWRITEBYTECODE=1`, `cache_dir=/tmp/.pytest_cache`, `DATABASE_URL=sqlite+aiosqlite:////tmp/<app>_test.db`) để tránh ghi rác SSD và tránh nghẽn `fsync` trên USB HDD `/mnt/disk1`.
+2. **Bảo vệ SSD NVMe & Tránh Nghẽn USB HDD:** Mọi lệnh test/build/cache/SQLite test đều đẩy vào `/tmp` (`PYTHONDONTWRITEBYTECODE=1`, `cache_dir=/tmp/.pytest_cache`, `DATABASE_URL=sqlite+aiosqlite:////tmp/<app>_test.db`, và với **Rust** đặt `CARGO_TARGET_DIR=/tmp/cargo-target` + dùng multi-stage Docker build; dùng `rust-anything` on-demand nếu cần port module nặng sang Rust) để tránh ghi rác SSD và tránh nghẽn `fsync` trên USB HDD `/mnt/disk1`.
 3. **Tự học Hermes Minh bạch (`💾 Memory`):** Khi phát hiện bài học/workaround mới, bắt buộc gọi CLI:
    `python3 /mnt/disk1/Workspace/shared/tools/memory_manager/cli.py <add|patch|remove> --dept <project-slug> ...`
    và **in nguyên dòng badge `💾 Memory [<project-slug>] ➕/✏️ ...` ra khung chat** để PO kiểm chứng.

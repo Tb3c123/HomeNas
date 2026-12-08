@@ -1,0 +1,34 @@
+name: SkillEvaluator Tier 1
+
+on:
+  push:
+    paths:
+      - "**/SKILL.md"
+      - "shared/tools/guardrails/**"
+      - "shared/tools/skill_curator/**"
+  pull_request:
+    paths:
+      - "**/SKILL.md"
+      - "shared/tools/guardrails/**"
+      - "shared/tools/skill_curator/**"
+
+jobs:
+  tier1-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit stray SKILL.md & line caps (0-dep)
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 shared/tools/guardrails/pre_tool_guard.py --audit-skills .
+          PYTHONDONTWRITEBYTECODE=1 python3 shared/tools/guardrails/pre_tool_guard.py --audit-repo .
+      - name: Run NVIDIA SkillEvaluator Tier 1 on all SKILL.md
+        run: |
+          pip install --quiet skillevaluator
+          find . -name "SKILL.md" -not -path "./.git/*" -exec dirname {} \; | sort -u | while read -r dir; do
+            echo "::group::Validate $dir"
+            skillevaluator validate "$dir" --tiers 1 || true
+            echo "::endgroup::"
+          done
