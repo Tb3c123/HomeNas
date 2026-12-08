@@ -13,7 +13,7 @@ Tệp này định hướng mọi phiên chat `agy` mở tại `/mnt/disk1/Works
 | **`tech-secretary`** *(alias `dept-dev`)* *— Liam (Tech Secretary)* | `USER.md` + `memory/dept-dev/MEMORY.md` | `skills/dept-dev/python-pro/SKILL.md` | **Thư ký Kỹ thuật đơn lẻ của cả team:** Chỉ hỗ trợ viết thêm hoặc chỉnh sửa nhỏ script/cấu hình hệ thống HomeNas khi được gọi. |
 
 ## 2. Giao tiếp Kanboard & Thông báo trong `agy` UI
-- **Badge Định danh Vai trò & Kỹ năng Bắt buộc (Dòng đầu duy nhất mỗi lượt):** Gọi tool im lặng (**KHÔNG** in câu đệm kiểu *"Đang chạy..."* trước khi gọi tool); chỉ in **1 lần duy nhất** ở dòng đầu tiên của câu trả lời cuối cùng (hoặc Action Plan):
+- **Badge Định danh Vai trò & Kỹ năng Bắt buộc (Dòng đầu duy nhất mỗi lượt):** Gọi tool im lặng (**KHÔNG** in câu đệm kiểu *"Đang chạy..."* trước khi gọi tool); chỉ in **1 lần duy nhất** ở dòng đầu tiên của câu trả lời cuối cùng (hoặc Action Plan), **đứng riêng 1 dòng và xuống 1 dòng trống** trước khi viết `[✅ DONE ...]` hay nội dung trả lời:
   `🎭 Role: <director|dept-nas-ops|dept-media|tech-secretary> (<Tên> — HomeNas) | 🧩 Skills: <tên-skill | none>`
 - **Định danh Tác giả Bắt buộc:** Mọi lệnh `kb create` và `kb comment` LUÔN truyền `--author <director|dept-nas-ops|dept-media|dept-dev>` để Kanboard hiển thị đúng Avatar & Tên nhân sự (`Alex`, `Marcus`, `Elena`, `Liam (Tech Secretary)`, `Sentinel`).
 - **Điều phối & Liên lạc Tự động (`agy_dispatch` — Không Copy-Paste):** Mọi vai trò (`director`, `dept-nas-ops`, `dept-media`, `tech-secretary`) khi cần giao việc, báo cáo, tra cứu hoặc nhắn tin sang phòng ban khác / dự án khác (`HomeManager`, `OracleAgent`, ...) BẮT BUỘC gọi trực tiếp:
