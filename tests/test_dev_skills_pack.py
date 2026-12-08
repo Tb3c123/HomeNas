@@ -19,21 +19,22 @@ EXPECTED_SKILLS = {
     "responsive-layout-architecture", "react-composition-patterns",
     "data-visualization-ux", "interactive-canvas-svg-ui",
     "web-performance-core-vitals", "accessibility-compliance-accessibility-audit",
-    # 3. Scientific Research, Math & Algorithms (9)
+    # 3. Scientific Research, Math & Algorithms (17)
     "scientific-research-synthesis", "research-ideation-methodology",
     "academic-paper-writing", "autoresearch-experiment-loop",
     "algorithm-design-complexity", "combinatorial-optimization",
     "mathematical-stochastic-modeling", "numerical-computing-vectorization",
-    "time-series-forecasting",
-    # 4. AI, Machine Learning & LLM Engineering (12)
-    "ml-modeling-classical", "deep-learning-pytorch", "llm-finetuning-post-training",
+    "time-series-forecasting", "pymc", "statistical-analysis", "statistical-power",
+    "statsmodels", "sympy", "networkx", "exploratory-data-analysis", "matplotlib",
+    # 4. AI, Machine Learning & LLM Engineering (13)
+    "ml-modeling-classical", "scikit-learn", "deep-learning-pytorch", "llm-finetuning-post-training",
     "ai-inference-optimization", "multimodal-vision-audio-ai",
     "ai-safety-guardrails-alignment", "vector-hybrid-search-engineering",
     "ai-engineer", "prompt-engineering-patterns", "rag-implementation",
     "llm-evaluation", "agent-orchestration-multi-agent-optimize",
-    # 5. Data & Databases (5)
+    # 5. Data & Databases (6)
     "database-architect", "postgresql", "sql-optimization-patterns",
-    "database-migration", "data-engineer",
+    "database-migration", "data-engineer", "polars",
     # 6. Languages, Web & Mobile (12)
     "python-pro", "fastapi-pro", "typescript-pro", "frontend-developer",
     "nodejs-backend-patterns", "golang-pro", "rust-pro", "java-pro", "csharp-pro",
@@ -50,7 +51,7 @@ EXPECTED_SKILLS = {
 
 
 def test_dev_skills_pack_completeness_and_frontmatter():
-    assert len(EXPECTED_SKILLS) == 89
+    assert len(EXPECTED_SKILLS) == 99
     found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
     assert EXPECTED_SKILLS.issubset(found), f"Missing skills: {EXPECTED_SKILLS - found}"
 
@@ -61,7 +62,8 @@ def test_dev_skills_pack_completeness_and_frontmatter():
         assert skill_md.is_file(), f"Missing SKILL.md for {skill}"
         content = skill_md.read_text(encoding="utf-8")
         lines = content.splitlines()
-        assert len(lines) <= 120, f"{skill}/SKILL.md exceeds 120 lines ({len(lines)})"
+        assert len(lines) <= 1000, f"{skill}/SKILL.md exceeds 1000 lines ({len(lines)})"
+        assert len(content.encode("utf-8")) <= 65536, f"{skill}/SKILL.md exceeds 64KB"
         assert lines[0].strip() == "---", f"{skill}/SKILL.md missing YAML frontmatter start"
         assert f"name: {skill}" in content, f"{skill}/SKILL.md missing matching name"
         assert "description:" in content, f"{skill}/SKILL.md missing description"

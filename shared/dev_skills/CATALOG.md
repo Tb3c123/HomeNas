@@ -1,6 +1,6 @@
-# Dev Team Skill Catalog (Lazy-Load Index — 89 Skills)
+# Dev Team Skill Catalog (Lazy-Load Index — 99 Skills)
 
-> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `<= 60 dòng`, `model: inherit`, tuyển chọn 100% không trùng lặp từ các kho MIT / Apache-2.0 tốt nhất (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`).
+> Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `model: inherit` (bản gốc MIT/Apache-2.0 hoặc tinh gọn `<= 60` dòng, kiểm chuẩn `<= 1000` dòng / 64 KB), tuyển chọn 100% không trùng lặp (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`).
 
 ## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (16 Skills)
 | Skill (`skills/dept-dev/<name>/SKILL.md`) | Trọng tâm |
@@ -42,7 +42,7 @@
 | `web-performance-core-vitals` | Tối ưu LCP, INP, CLS, code-splitting & virtualized lists |
 | `accessibility-compliance-accessibility-audit` | WCAG 2.1 AA, keyboard/focus traps, ARIA, contrast |
 
-## 3. Nghiên cứu Khoa học, Toán & Thuật toán (9 Skills)
+## 3. Nghiên cứu Khoa học, Toán & Thuật toán (17 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
 | `scientific-research-synthesis` | Tổng hợp tài liệu có dẫn chứng, tách fact vs. assumption |
@@ -54,11 +54,20 @@
 | `mathematical-stochastic-modeling` | Đại số tuyến tính, ma trận ngẫu nhiên/Markov, Monte Carlo, thống kê |
 | `numerical-computing-vectorization` | Vector hóa NumPy/SciPy, ma trận thưa (CSR/CSC), kiểm soát float |
 | `time-series-forecasting` | Chuỗi thời gian, STL, anomaly detection & walk-forward CV |
+| `pymc` | Mô hình xác suất Bayesian, MCMC, hierarchical & Dirichlet priors (bản gốc) |
+| `statistical-analysis` | Kiểm định giả thuyết, non-parametric tests, phân phối thực nghiệm (bản gốc) |
+| `statistical-power` | Tính cỡ mẫu & power analysis kiểm chứng độ tin cậy (bản gốc) |
+| `statsmodels` | Hồi quy thống kê, GLM & phân tích chuỗi thời gian lag-1 (bản gốc) |
+| `sympy` | Toán học ký hiệu, tổ hợp chính xác C(n,k) & đại số (bản gốc) |
+| `networkx` | Đồ thị mạng lưới, cộng đồng & phân tích liên kết Lift (bản gốc) |
+| `exploratory-data-analysis` | Khám phá phân phối dữ liệu, tương quan & drift (bản gốc) |
+| `matplotlib` | Vẽ biểu đồ phân tích, phân phối & chẩn đoán hội tụ (bản gốc) |
 
-## 4. AI, Machine Learning & LLM Engineering (12 Skills)
+## 4. AI, Machine Learning & LLM Engineering (13 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
-| `ml-modeling-classical` | Tabular ML, `scikit-learn` pipeline chống leakage, GBDT, calibration |
+| `ml-modeling-classical` | Tabular ML, sklearn pipeline chống leakage, GBDT, calibration |
+| `scikit-learn` | Hướng dẫn đầy đủ sklearn: preprocessing, CV, pipelines (bản gốc) |
 | `deep-learning-pytorch` | PyTorch architecture, shape contracts, AMP/bf16, grad clipping |
 | `llm-finetuning-post-training` | SFT, LoRA/QLoRA, DPO/GRPO, chống catastrophic forgetting |
 | `ai-inference-optimization` | Quantization (GGUF/AWQ/INT8), KV-cache, batching, TTFT/TPS |
@@ -71,7 +80,7 @@
 | `llm-evaluation` | Golden datasets, layered graders, accuracy/latency/cost gates |
 | `agent-orchestration-multi-agent-optimize` | Context isolation, compact handoffs, bounded retry loops |
 
-## 5. Dữ liệu & Cơ sở dữ liệu (5 Skills)
+## 5. Dữ liệu & Cơ sở dữ liệu (6 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
 | `database-architect` | Relational modeling, constraints, indexing, retention |
@@ -79,6 +88,7 @@
 | `sql-optimization-patterns` | Kill N+1, composite indexes, keyset pagination |
 | `database-migration` | Zero-downtime expand-contract, concurrent indexes, rollback |
 | `data-engineer` | Idempotent ETL/ELT, schema validation, dead-letter queues |
+| `polars` | Xử lý DataFrame siêu nhanh, ít RAM bằng Rust/Arrow (bản gốc) |
 
 ## 6. Ngôn ngữ, Web & Mobile (12 Skills)
 | Skill | Trọng tâm |
