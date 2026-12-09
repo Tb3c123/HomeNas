@@ -16,7 +16,8 @@
    - `mcp-sqlite-ro`: Soi DB SQLite (`Kanboard`, `*arr`, project DB) ở chế độ **Read-Only 3 lớp** (`/mnt/disk1/Workspace/shared/tools/mcp_servers/sqlite_ro_mcp.py`).
    - `mcp-playwright`: Kiểm thử giao diện Web headless qua container on-demand (`playwright-mcp` `:8931`).
    - `mcp-code-graph-rag`: Phân tích AST/Call-Graph đa ngôn ngữ qua `code-graph-rag[treesitter-full,ast-grep]` (`uv tool install --python 3.12`) + SQLite nhúng (`SQLITE_GRAPH_PATH=/mnt/disk1/Workspace/.cache/cgr/graph.sqlite`, không Memgraph/semantic).
-4. **Giao tiếp Liên-Agent:** Bàn giao qua Contract Files gọn (`<= 60 dòng`) và gói tin `STATUS | FILE | ACTION`. Tối đa **2 vòng tự sửa (`MAX_RETRY_LOOPS = 2`)** giữa Coder và QA/Reviewer; nếu vẫn lỗi thì gắn `blocked` trên Kanboard và báo PO.
+4. **Tuân thủ ToS Multi-CLI (`agy`, `claude`, `codex`):** Chỉ chạy binary chính chủ nguyên bản (`codex` dùng sandbox `workspace-write`); cấm trích xuất/chuyển tiếp OAuth token (`agy`, `CLAUDE_CODE_OAUTH_TOKEN`) sang wrapper/relay ngoài.
+5. **Giao tiếp Liên-Agent:** Bàn giao qua Contract Files gọn (`<= 60 dòng`) và gói tin `STATUS | FILE | ACTION`. Tối đa **2 vòng tự sửa (`MAX_RETRY_LOOPS = 2`)** giữa Coder và QA/Reviewer; nếu vẫn lỗi thì gắn `blocked` trên Kanboard và báo PO.
 
 ## 3. Ràng buộc Cứng & Tự học Minh bạch (Hard Guardrails)
 1. **Trần cứng Toàn Dự Án:** Mọi file (`code`, `docs`, `test`, `script`, `CSS`, skill tự viết nội bộ) đều **`<= 150 dòng`** (cấm nén dòng bằng `;`). Riêng `skills/**/SKILL.md` nguồn ngoài nạp qua sàng lọc 2 bước (HomeNas Manager `:8090` / `fetcher.py`) và tệp `DESIGN.md` chuẩn `getdesign.md` / Google Stitch được phép tối đa **`<= 1000 dòng / 64 KB`** (chặn cứng `curl|sh`, `rm -rf`, `git --force`, dừng 6 container lõi, `/etc/shadow`, prompt injection). Kiểm tra bằng:

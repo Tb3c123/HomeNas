@@ -48,8 +48,12 @@ def run_doctor(
         if not ok:
             warnings.append(f"Missing CLI/module: {label}")
 
-    has_eval = bool(shutil.which("skillevaluator"))
-    checks.append({"name": "skillevaluator (optional)", "status": "OK" if has_eval else "INFO"})
+    for opt_name, opt_cmd in [
+        ("skillevaluator (optional)", ["skillevaluator", "--version"]),
+        ("claude (optional)", ["claude", "--version"]),
+        ("codex (optional)", ["codex", "--version"]),
+    ]:
+        checks.append({"name": opt_name, "status": "OK" if _check_cmd(opt_cmd) else "INFO"})
 
     shared_link = ws / "shared" / "skills" / "dept-dev" / "CATALOG.md"
     link_ok = shared_link.is_file()
