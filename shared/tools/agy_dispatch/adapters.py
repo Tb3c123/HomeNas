@@ -1,0 +1,69 @@
+"""Multi-CLI Command Adapters & Quota-Aware Failover Order (agy Pro -> claude Pro -> codex Free)."""
+
+import pathlib
+import shutil
+
+SUPPORTED_BACKENDS = ("agy", "claude", "codex")
+AUTO_PRIORITY = ("agy", "claude", "codex")
+ALLOWED_EFFORTS = ("low", "medium")
+TIER_PRESETS: dict[str, tuple[str, str]] = {
+    "light": ("gemini-4-hydrogen", "low"),
+    "balanced": ("gemini-4-hydrogen", "medium"),
+    "deep": ("gemini-4-neon", "medium"),
+    "carbon": ("gemini-4-carbon", "medium"),
+}
+
+
+def resolve_model_effort(model: str | None, effort: str | None, tier: str = "light") -> tuple[str, str]:
+    base_model, base_effort = TIER_PRESETS.get(tier, TIER_PRESETS["light"])
+    chosen_effort = (effort or base_effort).strip().lower()
+    return (model or base_model), (chosen_effort if chosen_effort in ALLOWED_EFFORTS else "medium")
+
+
+def build_prompt(project_name: str, role: str, task_id: str, prompt: str, resumed: bool = False) -> str:
+    tag = f" *(Task #{task_id})*" if task_id and task_id not in ("adhoc", "batch", "async") else ""
+    head = f"📩 **Tin nhắn điều phối**{tag}" if resumed else f"📩 **Yêu cầu cho `{role}` ({project_name})**{tag}\nTuân thủ `AGENTS.md`."
+    foot = "_Trả lời ngắn gọn bằng Markdown xuống dòng rõ ràng (Trạng thái, Tệp, Kiểm tra, Bước tiếp); dừng nếu tool lỗi 2 lần._"
+    return f"{head}\n\n{prompt.strip()}\n\n---\n{foot}"
+
+
+def build_backend_cmd(
+    backend: str, bin_path: str, proj_name: str, role: str, task_id: str, prompt: str,
+    model: str | None = None, effort: str | None = None, tier: str = "light", conversation_id: str | None = None,
+) -> list[str]:
+    text = build_prompt(proj_name, role, task_id, prompt, resumed=bool(conversation_id))
+    if backend == "claude":
+        cmd = [bin_path, "-p"]
+        if conversation_id:
+            cmd.extend(["--resume", conversation_id])
+        if model:
+            cmd.extend(["--model", model])
+        cmd.append(text)
+        return cmd
+    if backend == "codex":
+        if conversation_id:
+            return [bin_path, "exec", "resume", conversation_id, text]
+        cmd = [bin_path, "exec", "--sandbox", "workspace-write"]
+        if model:
+            cmd.extend(["--model", model])
+        cmd.append(text)
+        return cmd
+    m, eff = resolve_model_effort(model, effort, tier)
+    if conversation_id:
+        return [bin_path, "-r", conversation_id, "-p", text, "--model", m, "--effort", eff]
+    return [bin_path, "-p", text, "--model", m, "--effort", eff, "--project", proj_name]
+
+
+def _bin_exists(bin_name: str) -> bool:
+    return pathlib.Path(bin_name).is_file() or bool(shutil.which(bin_name))
+
+
+def resolve_backend_candidates(
+    backend: str = "agy", agy_bin: str = "agy", backend_bins: dict[str, str] | None = None,
+) -> list[tuple[str, str]]:
+    bins = {"agy": agy_bin, "claude": "claude", "codex": "codex", **(backend_bins or {})}
+    if backend != "auto":
+        b = backend if backend in SUPPORTED_BACKENDS else "agy"
+        return [(b, bins[b])]
+    found = [(b, bins[b]) for b in AUTO_PRIORITY if _bin_exists(bins[b])]
+    return found or [("agy", bins["agy"])]
