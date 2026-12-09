@@ -43,6 +43,15 @@ class MultiCliDispatchTests(unittest.TestCase):
             self.assertEqual(res["backend"], "claude")
             self.assertIn("OK from claude", res["summary"])
 
+    def test_new_project_flag_only_on_first_agy_dispatch(self) -> None:
+        first = build_backend_cmd("agy", "agy", "OmniChat", "lead", "t1", "Hi", new_project=True)
+        self.assertIn("--new-project", first)
+        self.assertNotIn("--project", first)
+
+        follow = build_backend_cmd("agy", "agy", "OmniChat", "lead", "t2", "Hi", new_project=False)
+        self.assertIn("--project", follow)
+        self.assertNotIn("--new-project", follow)
+
 
 if __name__ == "__main__":
     unittest.main()

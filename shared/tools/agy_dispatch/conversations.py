@@ -115,3 +115,17 @@ def pick_conversation(
         msg = f"Conversation '{conv['title']}' is {conv['status']}."
         return None, {"status": "BUSY", "project": proj["id"], "role": role, "summary": msg, "ref": None, "receipt": f"[⏳ BUSY | {proj['id']}:{role}] {msg}"}
     return (conv["id"], None) if conv else (None, None)
+
+
+def needs_new_project(
+    proj: dict[str, Any], agy_bin: str = "agy", state_base: pathlib.Path | None = None,
+) -> bool:
+    if _load_map(state_base):
+        return False
+    proj_keys = _project_aliases(proj)
+    for conv in list_conversations(agy_bin=agy_bin):
+        tm = _TITLE_RE.match(conv["title"].lower())
+        if tm and tm.group(1).strip() in proj_keys:
+            return False
+    return True
+

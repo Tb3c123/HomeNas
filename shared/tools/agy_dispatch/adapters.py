@@ -29,7 +29,8 @@ def build_prompt(project_name: str, role: str, task_id: str, prompt: str, resume
 
 def build_backend_cmd(
     backend: str, bin_path: str, proj_name: str, role: str, task_id: str, prompt: str,
-    model: str | None = None, effort: str | None = None, tier: str = "light", conversation_id: str | None = None,
+    model: str | None = None, effort: str | None = None, tier: str = "light",
+    conversation_id: str | None = None, new_project: bool = False,
 ) -> list[str]:
     text = build_prompt(proj_name, role, task_id, prompt, resumed=bool(conversation_id))
     if backend == "claude":
@@ -51,6 +52,8 @@ def build_backend_cmd(
     m, eff = resolve_model_effort(model, effort, tier)
     if conversation_id:
         return [bin_path, "-r", conversation_id, "-p", text, "--model", m, "--effort", eff]
+    if new_project:
+        return [bin_path, "-p", text, "--model", m, "--effort", eff, "--new-project"]
     return [bin_path, "-p", text, "--model", m, "--effort", eff, "--project", proj_name]
 
 

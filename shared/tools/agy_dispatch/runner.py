@@ -55,8 +55,9 @@ def _run_once(
         cid = conversation_id
     if busy:
         return busy
+    is_new_proj = backend == "agy" and not cid and not new_session and conversations.needs_new_project(proj, agy_bin=bin_path, state_base=state_base)
     before_ids = {c["id"] for c in conversations.list_conversations(agy_bin=bin_path)} if (backend == "agy" and not cid) else set()
-    cmd = build_backend_cmd(backend, bin_path, proj["name"], role, task_id, prompt, model, effort, tier, cid)
+    cmd = build_backend_cmd(backend, bin_path, proj["name"], role, task_id, prompt, model, effort, tier, cid, new_project=is_new_proj)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
     with temporary_plugins(bin_path, proj.get("plugins") or [], active=(backend == "agy" and task_id != "batch")):
         try:
