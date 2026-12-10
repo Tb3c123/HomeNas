@@ -82,9 +82,8 @@ def audit_repository(root: pathlib.Path) -> list[str]:
         if any(part in SKIP_DIRS for part in item.parts) or item.is_symlink():
             continue
         errors.extend(check_file_compliance(item))
-        if item.is_file() and item.suffix in CODE_EXTS and item.name != "__init__.py":
-            if not any(part in FLAT_SPLIT_SKIP_DIRS for part in item.parent.parts):
-                dir_counts[item.parent] = dir_counts.get(item.parent, 0) + 1
+        if item.is_file() and item.suffix in CODE_EXTS and item.name != "__init__.py" and not any(part in FLAT_SPLIT_SKIP_DIRS for part in item.parent.parts):
+            dir_counts[item.parent] = dir_counts.get(item.parent, 0) + 1
     for folder, count in sorted(dir_counts.items()):
         if count > MAX_CODE_FILES_PER_DIR:
             errors.append(f"{folder}: {count} code files exceeds {MAX_CODE_FILES_PER_DIR}; group into feature sub-packages.")
@@ -122,10 +121,11 @@ def main() -> int:
     except json.JSONDecodeError:
         return 0
 
-    cmd = str(payload.get("command") or payload.get("CommandLine") or "")
+    ti = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
+    cmd = str(payload.get("command") or payload.get("CommandLine") or ti.get("command") or "")
     errs = check_command_safety(cmd)
-    content = payload.get("CodeContent") or payload.get("ReplacementContent")
-    target = payload.get("TargetFile")
+    content = payload.get("CodeContent") or payload.get("ReplacementContent") or ti.get("content") or ti.get("new_string")
+    target = payload.get("TargetFile") or ti.get("file_path")
     target_path = pathlib.Path(target) if target else None
     if target_path and target_path.suffix in CODE_EXTS and BAD_SPLIT_RE.search(target_path.stem):
         errs.append(f"Blocked write ({target_path.name}): Anti-flat-split triggered; use a feature package folder.")

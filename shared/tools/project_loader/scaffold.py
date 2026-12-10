@@ -120,6 +120,8 @@ def scaffold_project(
         f"Tuân thủ đầy đủ quy định dự án tại @[AGENTS.md](AGENTS.md) và hiến pháp dùng chung `/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md`.\n",
         encoding="utf-8",
     )
+    from shared.tools.project_loader.cli_bridge import ensure_cli_bridge
+    ensure_cli_bridge(proj_dir, plugins=["agy-fast"])
     prompt = build_kickoff_prompt(name, proj_dir, kb_pid, summary)
     return {"slug": slug.lower(), "project_dir": str(proj_dir), "kanboard_project_id": kb_pid, "kickoff_prompt": prompt}
 
