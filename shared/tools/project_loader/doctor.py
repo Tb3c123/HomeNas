@@ -55,7 +55,7 @@ def run_doctor(
     ]:
         checks.append({"name": opt_name, "status": "OK" if _check_cmd(opt_cmd) else "INFO"})
 
-    shared_link = ws / "shared" / "skills" / "dept-dev" / "CATALOG.md"
+    shared_link = ws / "shared" / "dev_skills" / "CATALOG.md"
     link_ok = shared_link.is_file()
     checks.append({"name": "workspace_shared_link", "status": "OK" if link_ok else "WARN"})
     if not link_ok:

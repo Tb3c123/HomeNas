@@ -21,9 +21,9 @@ metadata:
 
 ## Verification Scripts (Stdlib Only)
 - **Quét dấu hiệu giọng AI:**
-  `python3 -I /mnt/disk1/Workspace/shared/skills/dept-dev/viet-nhu-nguoi/scripts/scan.py <file> [--json] [--max 30]`
+  `python3 -I /mnt/disk1/Workspace/shared/dev_skills/viet-nhu-nguoi/scripts/scan.py <file> [--json] [--max 30]`
 - **Đối chiếu bảo toàn dữ kiện (gốc vs. bản sửa):**
-  `python3 -I /mnt/disk1/Workspace/shared/skills/dept-dev/viet-nhu-nguoi/scripts/check_facts.py <orig_file> <edited_file> [--json]`
+  `python3 -I /mnt/disk1/Workspace/shared/dev_skills/viet-nhu-nguoi/scripts/check_facts.py <orig_file> <edited_file> [--json]`
 
 ## Verification Checklist
 - `scan.py` không còn cụm sáo rỗng, câu dẫn chatbot hay định dạng rườm rà.

@@ -3,7 +3,7 @@
 > Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `model: inherit` (bản gốc MIT/Apache-2.0 hoặc tinh gọn `<= 60` dòng, kiểm chuẩn `<= 1000` dòng / 64 KB), tuyển chọn 100% không trùng lặp (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`, `google-gemini/demolab`, `google/skills`).
 
 ## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (16 Skills)
-| Skill (`skills/dept-dev/<name>/SKILL.md`) | Trọng tâm |
+| Skill (`shared/dev_skills/<name>/SKILL.md`) | Trọng tâm |
 | :--- | :--- |
 | `micro-agent-swarm` | Điều phối 11 Micro-Agents, ≤ 150 dòng/file, max 2 vòng sửa |
 | `context-driven-development` | Phân rã Spec → Track → Task, đồng bộ ngữ cảnh |

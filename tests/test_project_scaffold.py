@@ -62,7 +62,7 @@ class ProjectScaffoldTests(unittest.TestCase):
             self.assertIn("/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md", agents_txt)
             self.assertIn("./DESIGN.md", agents_txt)
             self.assertIn("design-md-system", agents_txt)
-            self.assertIn("/mnt/disk1/Workspace/shared/skills/dept-dev", yaml_txt)
+            self.assertIn("/mnt/disk1/Workspace/shared/dev_skills", yaml_txt)
             self.assertIn("@[AGENTS.md](AGENTS.md)", gemini_txt)
             self.assertNotIn("/Workspace/HomeNas/", agents_txt)
             self.assertNotIn("/Workspace/HomeNas/", yaml_txt)
@@ -79,11 +79,13 @@ class ProjectScaffoldTests(unittest.TestCase):
             (ws / "HomeNas" / "shared" / "dev_skills").mkdir(parents=True)
             (ws / "HomeNas" / "shared" / "templates" / "DEV_TEAM_RULES.md").write_text("# Rules\n", encoding="utf-8")
             (ws / "HomeNas" / "shared" / "dev_skills" / "CATALOG.md").write_text("# Catalog\n", encoding="utf-8")
+            (ws / "HomeNas" / "shared" / "skills").mkdir(parents=True)
+            (ws / "HomeNas" / "shared" / "skills" / "dept-dev").symlink_to(ws / "HomeNas" / "shared" / "dev_skills")
 
             child = ws / "stochastic-matrix-lab"
             child.mkdir()
             (child / "AGENTS.md").write_text(
-                "Đọc /mnt/disk1/Workspace/HomeNas/shared/templates/DEV_TEAM_RULES.md và /mnt/disk1/Workspace/HomeNas/skills/dept-dev/CATALOG.md\n",
+                "Đọc /mnt/disk1/Workspace/HomeNas/shared/templates/DEV_TEAM_RULES.md và /mnt/disk1/Workspace/shared/skills/dept-dev/CATALOG.md\n",
                 encoding="utf-8",
             )
             (child / "project.yaml").write_text(
@@ -94,12 +96,13 @@ class ProjectScaffoldTests(unittest.TestCase):
 
             res = bootstrap_workspace_shared(workspace_root=ws)
             self.assertEqual(res["top_symlink"], "linked")
-            self.assertEqual(res["skills_bridge"], "linked")
+            self.assertEqual(res["skills_bridge"], "removed")
             self.assertEqual(res["migrated_projects"], ["stochastic-matrix-lab"])
             self.assertTrue((ws / "shared" / "templates" / "DEV_TEAM_RULES.md").is_file())
-            self.assertTrue((ws / "shared" / "skills" / "dept-dev" / "CATALOG.md").is_file())
+            self.assertTrue((ws / "shared" / "dev_skills" / "CATALOG.md").is_file())
+            self.assertFalse((ws / "HomeNas" / "shared" / "skills" / "dept-dev").exists())
             self.assertNotIn("/Workspace/HomeNas/", (child / "AGENTS.md").read_text(encoding="utf-8"))
-            self.assertIn("/mnt/disk1/Workspace/shared/skills/dept-dev", (child / "project.yaml").read_text(encoding="utf-8"))
+            self.assertIn("/mnt/disk1/Workspace/shared/dev_skills", (child / "project.yaml").read_text(encoding="utf-8"))
             self.assertIn("@[AGENTS.md](AGENTS.md)", (child / "GEMINI.md").read_text(encoding="utf-8"))
 
 

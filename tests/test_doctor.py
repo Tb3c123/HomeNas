@@ -37,7 +37,7 @@ class DoctorTests(unittest.TestCase):
             repo = ws / "HomeNas"
             (repo / "skills" / "director").mkdir(parents=True)
             (repo / "skills" / "director" / "SKILL.md").write_text("---\nname: d\ndescription: x\n---\n", encoding="utf-8")
-            cat = ws / "shared" / "skills" / "dept-dev" / "CATALOG.md"
+            cat = ws / "shared" / "dev_skills" / "CATALOG.md"
             cat.parent.mkdir(parents=True)
             cat.write_text("# Catalog\n", encoding="utf-8")
 
