@@ -1,21 +1,16 @@
-"""Cross-Role & Cross-Project Antigravity CLI Dispatcher (Thin Orchestrator + Ephemeral Worker)."""
+"""DEPRECATED shim: use `shared.tools.cli_dispatch` instead."""
 
-from shared.tools.agy_dispatch.registry import DEFAULT_WORKSPACE_ROOT, discover_projects, resolve_project
-from shared.tools.agy_dispatch.runner import (
+import warnings
+
+warnings.warn("shared.tools.agy_dispatch is deprecated; use shared.tools.cli_dispatch.", DeprecationWarning, stacklevel=2)
+
+from shared.tools.cli_dispatch import (  # noqa: F401
+    DEFAULT_WORKSPACE_ROOT,
     DEPTH_ENV_VAR,
     MAX_HOP_DEPTH,
+    discover_projects,
     dispatch_async,
     dispatch_batch,
     dispatch_call,
+    resolve_project,
 )
-
-__all__ = [
-    "DEFAULT_WORKSPACE_ROOT",
-    "DEPTH_ENV_VAR",
-    "MAX_HOP_DEPTH",
-    "discover_projects",
-    "resolve_project",
-    "dispatch_call",
-    "dispatch_batch",
-    "dispatch_async",
-]

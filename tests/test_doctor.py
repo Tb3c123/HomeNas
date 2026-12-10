@@ -46,6 +46,8 @@ class DoctorTests(unittest.TestCase):
             self.assertEqual(names["workspace_shared_link"], "OK")
             self.assertEqual(names["stray_skills_audit"], "OK")
             self.assertEqual(names["global_plugins_hygiene"], "OK")
+            self.assertEqual(names["cli_storage_footprint"], "OK")
+            self.assertEqual(names["cli_contracts_freshness"], "OK")
 
 
 if __name__ == "__main__":

@@ -114,6 +114,11 @@ def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) 
     codex_dir = proj_dir / ".codex"
     codex_dir.mkdir(parents=True, exist_ok=True)
     (codex_dir / "config.toml").write_text(_render_codex_toml(mcp_servers), encoding="utf-8")
+
+    gi = proj_dir / ".gitignore"
+    gi_text = gi.read_text(encoding="utf-8") if gi.is_file() else ""
+    if ".ai/" not in gi_text.splitlines():
+        gi.write_text((gi_text.rstrip() + "\n.ai/\n").lstrip("\n"), encoding="utf-8")
     return {"project_dir": str(proj_dir), "linked_skills": linked_skills, "mcp_servers": sorted(mcp_servers)}
 
 

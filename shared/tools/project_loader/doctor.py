@@ -9,10 +9,19 @@ import subprocess
 import sys
 from typing import Any
 
-from shared.tools.agy_dispatch.plugins import list_enabled_plugins
+from shared.tools.cli_dispatch.freshness import DEFAULT_CONTRACTS, run_freshness_check
+from shared.tools.cli_dispatch.plugins import list_enabled_plugins
 from shared.tools.guardrails.skill_audit import audit_skills_tree
 
 HEAVY_GLOBAL_PLUGINS = {"science", "flutter", "android-cli-plugin", "superpowers"}
+MAX_CLI_FOOTPRINT_MB = 200.0
+
+
+def _dir_size_mb(path: pathlib.Path) -> float:
+    if not path.is_dir():
+        return 0.0
+    total = sum(f.stat().st_size for f in path.rglob("*") if f.is_file() and not f.is_symlink())
+    return round(total / (1024 * 1024), 1)
 
 
 def _check_cmd(cmd: list[str]) -> bool:
@@ -80,6 +89,17 @@ def run_doctor(
         checks.append({"name": "docker_core_stack", "status": "OK" if core_ok else "WARN"})
         if not core_ok:
             warnings.append("Core containers (kanboard / homenas-watchdog) not both running")
+
+    total_mb = round(sum(_dir_size_mb(p) for p in [pathlib.Path.home() / ".claude", pathlib.Path.home() / ".codex", pathlib.Path.home() / ".gemini", repo_root / ".state" / "runs"]), 1)
+    foot_ok = total_mb <= MAX_CLI_FOOTPRINT_MB
+    checks.append({"name": "cli_storage_footprint", "status": "OK" if foot_ok else "WARN"})
+    if not foot_ok:
+        warnings.append(f"CLI sessions/runs footprint is {total_mb} MB (> {MAX_CLI_FOOTPRINT_MB} MB); prune old logs/sessions.")
+
+    if DEFAULT_CONTRACTS.is_file():
+        fresh = run_freshness_check(DEFAULT_CONTRACTS, bins={"agy": agy_bin})
+        checks.append({"name": "cli_contracts_freshness", "status": "OK" if fresh["ok"] else "WARN"})
+        warnings.extend(fresh["warnings"])
 
     return {"ok": len(warnings) == 0, "checks": checks, "warnings": warnings}
 

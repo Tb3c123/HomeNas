@@ -52,14 +52,14 @@ python3 -m shared.tools.project_loader.setup_home \
 ```
 Tool tự động: (1) Tạo user & swimlane trên Kanboard, (2) Tạo `memory/<role>/MEMORY.md`, (3) Cập nhật `project.yaml`, (4) Báo tên tab `agy` mới cần mở.
 
-## Bước 6 — Sử dụng Hàng ngày & Gọi chéo Đa Phòng ban (`agy_dispatch`)
+## Bước 6 — Sử dụng Hàng ngày & Gọi chéo Đa Phòng ban (`cli_dispatch`)
 1. Mở tab **`[HomeNas] Main`** trên Antigravity UI (và các tab phòng ban bạn đã bật, đặt tên đúng như Wizard in ra).
 2. Khi các phòng ban/dự án cần nhắn hoặc giao việc cho nhau, hệ thống tự gọi:
    ```bash
-   python3 shared/tools/agy_dispatch/cli.py call \
+   python3 shared/tools/cli_dispatch/cli.py call \
      --project homenas --role dept-media --tier light --prompt "<nội dung>"
    ```
-   - `agy_dispatch` tự tra `agy conversations list` và dùng `-r <id>` đẩy thẳng vào đúng tab UI đang mở.
+   - `cli_dispatch` tự tra `agy conversations list` và dùng `-r <id>` đẩy thẳng vào đúng tab UI đang mở.
    - **Mẹo UI:** Nếu đang mở sẵn tab đích trên Remote Control, chỉ cần bấm đổi tab qua lại (hoặc F5) để thấy bong bóng chat mới.
 
 ## Bước 7 — Khởi tạo Dự án Phần mềm Độc lập (Project Factory)
@@ -73,4 +73,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 shared/tools/guardrails/pre_tool_guard.py --au
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p "test_*.py"
 ```
 - **Kanboard báo lỗi kết nối khi chạy `setup_home`:** Kiểm tra container `kanboard` đã `Up` và `KANBOARD_API_TOKEN` trong `platform/.env` đã khớp chưa (có thể thêm `--skip-kanboard` để tạo file local trước).
-- **Gặp `HTTP 429` khi chạy `agy_dispatch`:** Hệ thống fail-fast (`0` retry) để bảo vệ tài khoản; chờ vài phút hoặc giảm xuống `--tier light`.
+- **Gặp `HTTP 429` khi chạy `cli_dispatch`:** Hệ thống fail-fast (`0` retry) để bảo vệ tài khoản; chờ vài phút hoặc giảm xuống `--tier light`.

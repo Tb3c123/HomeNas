@@ -1,4 +1,4 @@
-"""Ephemeral & Resumable Multi-CLI Runner (agy | claude | codex) with Depth Guard & 429 Failover."""
+"""Ephemeral & Resumable Multi-CLI Runner (agy | claude | codex) with Stage Routing & 429 Failover."""
 
 import os
 import pathlib
@@ -7,13 +7,14 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from shared.tools.agy_dispatch import conversations
-from shared.tools.agy_dispatch.adapters import (
+from shared.tools.cli_dispatch import conversations
+from shared.tools.cli_dispatch.adapters import (
     build_backend_cmd,
+    build_review_context,
     resolve_backend_candidates,
 )
-from shared.tools.agy_dispatch.plugins import temporary_plugins
-from shared.tools.agy_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
+from shared.tools.cli_dispatch.plugins import temporary_plugins
+from shared.tools.cli_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
 from shared.tools.run_state.store import DEFAULT_RUNS_DIR, append_step, save_artifact
 
 DEPTH_ENV_VAR = "AGY_DISPATCH_DEPTH"
@@ -46,7 +47,7 @@ def _blocked_reply(project: str, role: str) -> dict[str, Any]:
 def _run_once(
     backend: str, bin_path: str, proj: dict[str, Any], proj_dir: pathlib.Path, state_base: pathlib.Path,
     role: str, task_id: str, prompt: str, model: str | None, effort: str | None, tier: str,
-    timeout: int, depth: int, conversation_id: str | None, new_session: bool,
+    timeout: int, depth: int, conversation_id: str | None, new_session: bool, stage: str | None = None,
 ) -> dict[str, Any]:
     cid, busy = (None, None)
     if backend == "agy":
@@ -55,9 +56,11 @@ def _run_once(
         cid = conversation_id
     if busy:
         return busy
+    ctx = build_review_context(proj_dir) if (stage == "review" and backend == "codex") else ""
+    effective_prompt = f"{prompt.strip()}\n\n{ctx}" if ctx else prompt
     is_new_proj = backend == "agy" and not cid and not new_session and conversations.needs_new_project(proj, agy_bin=bin_path, state_base=state_base)
     before_ids = {c["id"] for c in conversations.list_conversations(agy_bin=bin_path)} if (backend == "agy" and not cid) else set()
-    cmd = build_backend_cmd(backend, bin_path, proj["name"], role, task_id, prompt, model, effort, tier, cid, new_project=is_new_proj)
+    cmd = build_backend_cmd(backend, bin_path, proj["name"], role, task_id, effective_prompt, model, effort, tier, cid, new_project=is_new_proj)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
     with temporary_plugins(bin_path, proj.get("plugins") or [], active=(backend == "agy" and task_id != "batch")):
         try:
@@ -84,7 +87,7 @@ def dispatch_call(
     effort: str | None = None, tier: str = "light", timeout: int = DEFAULT_TIMEOUT_SEC,
     workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT, runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
     conversation_id: str | None = None, new_session: bool = False,
-    backend: str = "agy", backend_bins: dict[str, str] | None = None,
+    backend: str = "agy", backend_bins: dict[str, str] | None = None, stage: str | None = None,
 ) -> dict[str, Any]:
     depth = _current_depth()
     if depth >= MAX_HOP_DEPTH:
@@ -93,8 +96,8 @@ def dispatch_call(
     proj_dir = pathlib.Path(proj["dir"])
     state_base = runs_dir or (proj_dir / DEFAULT_RUNS_DIR)
     last_res: dict[str, Any] = {}
-    for b_name, b_path in resolve_backend_candidates(backend, agy_bin=agy_bin, backend_bins=backend_bins):
-        last_res = _run_once(b_name, b_path, proj, proj_dir, state_base, role, task_id, prompt, model, effort, tier, timeout, depth, conversation_id, new_session)
+    for b_name, b_path in resolve_backend_candidates(backend, agy_bin=agy_bin, backend_bins=backend_bins, stage=stage):
+        last_res = _run_once(b_name, b_path, proj, proj_dir, state_base, role, task_id, prompt, model, effort, tier, timeout, depth, conversation_id, new_session, stage=stage)
         if last_res["status"] != "RATE_LIMITED":
             return last_res
     return last_res
@@ -113,7 +116,7 @@ def dispatch_batch(
             timeout=int(job.get("timeout", DEFAULT_TIMEOUT_SEC)),
             workspace_root=workspace_root, runs_dir=runs_dir, agy_bin=agy_bin,
             conversation_id=job.get("conversation_id"), new_session=bool(job.get("new_session", False)),
-            backend=str(job.get("backend", "agy")),
+            backend=str(job.get("backend", "agy")), stage=job.get("stage"),
         )
     with ThreadPoolExecutor(max_workers=capped) as pool:
         return list(pool.map(_run_one, jobs))
@@ -123,13 +126,13 @@ def dispatch_async(
     project: str, role: str, prompt: str, task_id: str = "async", model: str | None = None,
     effort: str | None = None, tier: str = "light", workspace_root: pathlib.Path = DEFAULT_WORKSPACE_ROOT,
     runs_dir: pathlib.Path | None = None, agy_bin: str = "agy",
-    conversation_id: str | None = None, new_session: bool = False, backend: str = "agy",
+    conversation_id: str | None = None, new_session: bool = False, backend: str = "agy", stage: str | None = None,
 ) -> dict[str, Any]:
     depth = _current_depth()
     if depth >= MAX_HOP_DEPTH:
         return _blocked_reply(project, role)
     proj = resolve_project(project, workspace_root=workspace_root)
-    b_name, b_path = resolve_backend_candidates(backend, agy_bin=agy_bin)[0]
+    b_name, b_path = resolve_backend_candidates(backend, agy_bin=agy_bin, stage=stage)[0]
     cid, busy = conversations.pick_conversation(proj, role, b_path, conversation_id, new_session) if b_name == "agy" else (conversation_id, None)
     if busy:
         return busy

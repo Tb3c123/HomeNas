@@ -16,3 +16,6 @@ __pycache__/
 
 # Option 1+ Workspace Shared Symlink Bridge
 /shared/skills
+
+# 3-CLI Handoff Artifacts (PLAN.md, REVIEW.md)
+.ai/

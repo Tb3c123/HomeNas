@@ -1,0 +1,24 @@
+{
+  "last_verified": "2026-12-10",
+  "ttl_days": 30,
+  "clis": {
+    "agy": {
+      "plan": "Pro",
+      "help_cmd": ["--help"],
+      "required_flags": ["-p", "-r", "--project", "--new-project", "--model", "--effort"],
+      "docs_url": "https://antigravity.google/docs"
+    },
+    "claude": {
+      "plan": "Pro",
+      "help_cmd": ["--help"],
+      "required_flags": ["-p", "--resume", "--model"],
+      "docs_url": "https://docs.anthropic.com/en/docs/claude-code"
+    },
+    "codex": {
+      "plan": "Free/API",
+      "help_cmd": ["exec", "--help"],
+      "required_flags": ["--sandbox", "resume", "--model"],
+      "docs_url": "https://developers.openai.com/codex/cli"
+    }
+  }
+}

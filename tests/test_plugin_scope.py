@@ -5,7 +5,7 @@ import stat
 import tempfile
 import unittest
 
-from shared.tools.agy_dispatch import dispatch_call
+from shared.tools.cli_dispatch import dispatch_call
 from shared.tools.project_loader.loader import load_project_manifest
 
 

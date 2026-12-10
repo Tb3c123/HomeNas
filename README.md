@@ -25,18 +25,18 @@ Hệ thống điều phối và tự động hóa Home NAS (**Linux/Debian + Doc
    PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p "test_*.py"
    ```
 
-👉 Xem hướng dẫn chi tiết từng bước (cả Docker, mở rộng nhân sự, gọi chéo `agy_dispatch`, tạo dự án con & sửa lỗi thường gặp) tại **[`docs/13-quickstart-and-multi-project.md`](docs/13-quickstart-and-multi-project.md)**.
+👉 Xem hướng dẫn chi tiết từng bước (cả Docker, mở rộng nhân sự, gọi chéo `cli_dispatch`, tạo dự án con & sửa lỗi thường gặp) tại **[`docs/13-quickstart-and-multi-project.md`](docs/13-quickstart-and-multi-project.md)**.
 
 ## Kiến trúc Cốt lõi (`v2.4.2+`)
 - **Main-First & Mở rộng Linh hoạt:** Luôn khởi đầu gọn nhẹ chỉ với `[HomeNas] Main`; các phòng ban (`Dept-NasOps`, `Dept-Media`, `Liam`, hoặc phòng ban tùy chỉnh) và các dự án phần mềm độc lập (11 Micro-Agents qua `scaffold.py`) được mở rộng tự động khi cần.
-- **Tự động gọi chéo đúng Tab UI (`agy_dispatch`):** Các phòng ban và dự án con mặc định tự gọi nhau qua `shared/tools/agy_dispatch/cli.py`, tự tra `agy conversations list` và đẩy thẳng vào đúng tab UI đang mở bằng `-r <id> -p` (`gemini-4-hydrogen` `low`/`medium`, `AGY_DISPATCH_DEPTH <= 2`, 0 retry khi `429`).
+- **Tự động gọi chéo đúng Tab UI (`cli_dispatch`):** Các phòng ban và dự án con mặc định tự gọi nhau qua `shared/tools/cli_dispatch/cli.py`, tự tra `agy conversations list` và đẩy thẳng vào đúng tab UI đang mở bằng `-r <id> -p` (`gemini-4-hydrogen` `low`/`medium`, `AGY_DISPATCH_DEPTH <= 2`, 0 retry khi `429`).
 - **Kho 89 Dev Skills & 5 MCP Plugins:** Lazy Load qua `skills/dept-dev/CATALOG.md` (tuyển chọn từ `obra/superpowers`, `mattpocock/skills`, `ponytail`, `code-simplifier`, `design-md-system`...) + AI tự đánh giá khi tạo dự án mới.
 - **0-Token Guardrails:** Trần cứng **≤ 150 dòng/file**, Promote-to-Package (≤ 10 file/thư mục), `run_state` checkpoint mỗi 10 bước & Auto-Rollover chống tràn context.
 
 ## Bản đồ Tài liệu (`docs/`)
 | Nhóm | Tài liệu | Nội dung chính |
 | :--- | :--- | :--- |
-| **Cài đặt A→Z** | **[`docs/13-quickstart-and-multi-project.md`](docs/13-quickstart-and-multi-project.md)** | **Hướng dẫn cài đặt đầy đủ từ đầu, Wizard nhân sự, `agy_dispatch` & Project Factory** |
+| **Cài đặt A→Z** | **[`docs/13-quickstart-and-multi-project.md`](docs/13-quickstart-and-multi-project.md)** | **Hướng dẫn cài đặt đầy đủ từ đầu, Wizard nhân sự, `cli_dispatch` & Project Factory** |
 | **Go-Live CasaOS** | [`docs/10-casaos-golive-runbook.md`](docs/10-casaos-golive-runbook.md) | Triển khai trên CasaOS, Safe-Turbo, `/automation` & Telegram |
 | **Tải phim** | [`docs/12-direct-download-guide.md`](docs/12-direct-download-guide.md) | Tải phim Google Drive, Fshare VIP & TeraBox qua Elena |
 | **Thiết kế Hệ thống** | [`docs/01`..`09`](docs/) & [`docs/departments/`](docs/departments/) | Tầm nhìn, Hermes Memory, Kiến trúc 2 tầng, Spec kỹ thuật & Guardrails |

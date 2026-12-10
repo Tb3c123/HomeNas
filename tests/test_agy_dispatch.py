@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from shared.tools.agy_dispatch import (
+from shared.tools.cli_dispatch import (
     DEPTH_ENV_VAR,
     discover_projects,
     dispatch_async,
@@ -107,7 +107,7 @@ class AgyDispatchTests(unittest.TestCase):
             self.assertIn("OK from HomeNas", log_path.read_text(encoding="utf-8"))
 
     def test_resumes_existing_ui_conversation_and_guards_busy(self) -> None:
-        from shared.tools.agy_dispatch.conversations import parse_conversations_list
+        from shared.tools.cli_dispatch.conversations import parse_conversations_list
 
         sample = (
             "ID                                    SIZE      MODIFIED          STATUS  TITLE\n"
