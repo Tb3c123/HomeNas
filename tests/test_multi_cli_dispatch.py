@@ -14,8 +14,9 @@ from shared.tools.cli_dispatch.freshness import check_cli_flags, check_tos_ttl
 
 class MultiCliDispatchTests(unittest.TestCase):
     def test_builds_claude_and_codex_commands(self) -> None:
-        c_cmd = build_backend_cmd("claude", "claude", "OmniChat", "lead", "t1", "Hi", conversation_id="s1")
+        c_cmd = build_backend_cmd("claude", "claude", "OmniChat", "lead", "42", "Hi", conversation_id="s1")
         self.assertEqual(c_cmd[:4], ["claude", "-p", "--resume", "s1"])
+        self.assertIn("Kanboard #42", c_cmd[-1])
         x_new = build_backend_cmd("codex", "codex", "OmniChat", "lead", "t1", "Hi")
         self.assertEqual(x_new[:4], ["codex", "exec", "--sandbox", "workspace-write"])
         x_res = build_backend_cmd("codex", "codex", "OmniChat", "lead", "t1", "Hi", conversation_id="cx1")

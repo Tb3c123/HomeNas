@@ -16,15 +16,16 @@ MCP_CATALOG: dict[str, dict[str, Any]] = {
     "mcp-sqlite-ro": {"targets": ("agy", "claude", "codex"), "command": "python3", "args": ["/mnt/disk1/Workspace/shared/tools/mcp_servers/sqlite_ro_mcp.py"]},
     "mcp-playwright": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["@playwright/mcp@latest", "--headless"]},
     "mcp-code-graph-rag": {"targets": ("agy", "claude", "codex"), "command": "code-graph-rag-mcp", "args": [], "env": {"SQLITE_GRAPH_PATH": "/mnt/disk1/Workspace/.cache/cgr/graph.sqlite"}},
+    "mcp-stitch": {"targets": ("agy", "claude", "codex"), "type": "http", "url": "https://stitch.googleapis.com/mcp", "headers": {"X-Goog-Api-Key": "${STITCH_API_KEY}"}},
     "agy-fast": {"targets": ("agy",)},
     "conductor": {"targets": ("agy",)},
 }
-
 CORE_RULE = (
     "# Core Guardrails (3-CLI Shared)\n\n"
     "- Mọi file code/docs/test/script `<= 150` dòng (chống lách `;`).\n"
     "- Lazy-Load 105 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
     "- Phân công 3-CLI: `agy`=Plan/UI (`.ai/PLAN.md`), `claude`=Core Code, `codex`=Review (`git diff <= 250` dòng → `.ai/REVIEW.md`, cấm đọc full repo).\n"
+    "- Luôn cập nhật cột & comment `<= 5` dòng lên Kanboard (`--author dept-dev`) khi bắt đầu, sửa đổi hoặc xong task.\n"
     "- Đẩy cache test/lint/build vào `/tmp` (`PYTHONDONTWRITEBYTECODE=1`, `/tmp/.ruff_cache`, `/tmp/.pytest_cache`).\n"
     "- Tuân thủ ToS Multi-CLI: chỉ gọi binary chính chủ (`agy`, `claude`, `codex`), không proxy/extract OAuth token.\n"
 )
@@ -67,23 +68,25 @@ def _build_mcp_servers(plugins: list[str], target_cli: str = "claude") -> dict[s
     out: dict[str, dict[str, Any]] = {}
     for p in plugins:
         spec = MCP_CATALOG.get(p)
-        if not spec or target_cli not in spec.get("targets", ()) or "command" not in spec:
+        if not spec or target_cli not in spec.get("targets", ()) or ("command" not in spec and "url" not in spec):
             continue
-        entry: dict[str, Any] = {"command": spec["command"], "args": spec.get("args", [])}
-        if spec.get("env"):
-            entry["env"] = dict(spec["env"])
-        out[p] = entry
+        if "url" in spec:
+            out[p] = {"type": "http", "url": spec["url"], **({"headers": dict(spec["headers"])} if spec.get("headers") else {})}
+        else:
+            out[p] = {"command": spec["command"], "args": spec.get("args", []), **({"env": dict(spec["env"])} if spec.get("env") else {})}
     return out
 
 
 def _render_codex_toml(mcp_servers: dict[str, dict[str, Any]]) -> str:
     lines = ['sandbox_mode = "workspace-write"', 'approval_policy = "on-failure"', ""]
     for name, cfg in mcp_servers.items():
+        if "url" in cfg:
+            lines.extend([f'[mcp_servers."{name}"]', f'url = "{cfg["url"]}"', ""])
+            continue
         args_str = ", ".join(f'"{a}"' for a in cfg.get("args", []))
         lines.extend([f'[mcp_servers."{name}"]', f'command = "{cfg["command"]}"', f"args = [{args_str}]"])
         if cfg.get("env"):
-            env_pairs = ", ".join(f'{k} = "{v}"' for k, v in cfg["env"].items())
-            lines.append(f"env = {{ {env_pairs} }}")
+            lines.append("env = { " + ", ".join(f'{k} = "{v}"' for k, v in cfg["env"].items()) + " }")
         lines.append("")
     return "\n".join(lines)
 
@@ -129,14 +132,10 @@ def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) 
     if ".ai/" not in gi_text.splitlines():
         gi.write_text((gi_text.rstrip() + "\n.ai/\n").lstrip("\n"), encoding="utf-8")
     return {"project_dir": str(proj_dir), "linked_skills": linked_skills, "mcp_servers": sorted(claude_mcp), "codex_mcp": sorted(codex_mcp)}
-
-
 def sync_workspace(workspace_root: pathlib.Path) -> list[dict[str, Any]]:
     if not workspace_root.is_dir():
         return []
     return [ensure_cli_bridge(e) for e in sorted(workspace_root.iterdir()) if e.is_dir() and (e / "project.yaml").is_file()]
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cli-bridge", description="Sync 3-CLI bridge (.agents, .claude, .codex, .mcp.json)")
     parser.add_argument("--project-dir", default=".")

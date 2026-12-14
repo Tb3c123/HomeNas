@@ -58,9 +58,11 @@ def build_review_context(proj_dir: pathlib.Path, max_diff_lines: int = MAX_CODEX
 
 
 def build_prompt(project_name: str, role: str, task_id: str, prompt: str, resumed: bool = False) -> str:
-    tag = f" *(Task #{task_id})*" if task_id and task_id not in ("adhoc", "batch", "async") else ""
+    real_task = bool(task_id and task_id not in ("adhoc", "batch", "async"))
+    tag = f" *(Task #{task_id})*" if real_task else ""
     head = f"📩 **Tin nhắn điều phối**{tag}" if resumed else f"📩 **Yêu cầu cho `{role}` ({project_name})**{tag}\nTuân thủ `AGENTS.md`."
-    foot = "_Trả lời ngắn gọn bằng Markdown xuống dòng rõ ràng (Trạng thái, Tệp, Kiểm tra, Bước tiếp); dừng nếu tool lỗi 2 lần._"
+    kb_note = f" Cập nhật cột & comment <= 5 dòng lên Kanboard #{task_id} trước khi báo DONE." if real_task else ""
+    foot = f"_Trả lời ngắn gọn bằng Markdown xuống dòng rõ ràng (Trạng thái, Tệp, Kiểm tra, Bước tiếp); dừng nếu tool lỗi 2 lần.{kb_note}_"
     return f"{head}\n\n{prompt.strip()}\n\n---\n{foot}"
 
 

@@ -24,4 +24,4 @@
 ## 4. Điều phối & Tương thích MCP/Plugin (`cli_dispatch` + `cli_bridge`)
 - `python3 -m shared.tools.cli_dispatch.cli call --project <slug> --role <role> --stage <plan|code|review|ui> --prompt "..."`
 - Cờ `--backend {auto,agy,claude,codex}` cho phép ép backend hoặc failover `429` tự động.
-- **Ma trận `targets` từng CLI:** `mcp-sqlite-ro`, `mcp-github`, `mcp-context7`, `mcp-playwright`, `mcp-code-graph-rag` hỗ trợ `("agy", "claude", "codex")`; `agy-fast`, `conductor` chỉ hỗ trợ `("agy",)`. Mọi MCP/Plugin mới ưu tiên tương thích cả 3 CLI.
+- **Ma trận `targets` từng CLI:** `mcp-sqlite-ro`, `mcp-github`, `mcp-context7`, `mcp-playwright`, `mcp-code-graph-rag`, `mcp-stitch` (HTTP) hỗ trợ `("agy", "claude", "codex")`; `agy-fast`, `conductor` chỉ hỗ trợ `("agy",)`. Mọi MCP/Plugin mới ưu tiên tương thích cả 3 CLI.

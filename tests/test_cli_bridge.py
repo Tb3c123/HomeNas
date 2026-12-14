@@ -33,19 +33,21 @@ class CliBridgeTests(unittest.TestCase):
             pdir = pathlib.Path(tmp) / "McpApp"
             pdir.mkdir(parents=True)
             (pdir / "project.yaml").write_text(
-                'project:\n  id: mcpapp\n  plugins: ["mcp-github", "mcp-code-graph-rag", "agy-fast"]\n',
+                'project:\n  id: mcpapp\n  plugins: ["mcp-github", "mcp-code-graph-rag", "mcp-stitch", "agy-fast"]\n',
                 encoding="utf-8",
             )
 
             res = ensure_cli_bridge(pdir)
-            self.assertEqual(res["mcp_servers"], ["mcp-code-graph-rag", "mcp-github"])
-            self.assertEqual(res["codex_mcp"], ["mcp-code-graph-rag", "mcp-github"])
+            self.assertEqual(res["mcp_servers"], ["mcp-code-graph-rag", "mcp-github", "mcp-stitch"])
+            self.assertEqual(res["codex_mcp"], ["mcp-code-graph-rag", "mcp-github", "mcp-stitch"])
             mcp = json.loads((pdir / ".mcp.json").read_text(encoding="utf-8"))
             self.assertIn("mcp-github", mcp["mcpServers"])
+            self.assertEqual(mcp["mcpServers"]["mcp-stitch"]["type"], "http")
             self.assertNotIn("agy-fast", mcp["mcpServers"])
             self.assertIn("SQLITE_GRAPH_PATH", mcp["mcpServers"]["mcp-code-graph-rag"]["env"])
             toml = (pdir / ".codex" / "config.toml").read_text(encoding="utf-8")
             self.assertIn('[mcp_servers."mcp-github"]', toml)
+            self.assertIn('url = "https://stitch.googleapis.com/mcp"', toml)
             self.assertIn("SQLITE_GRAPH_PATH", toml)
 
     def test_pre_tool_guard_accepts_claude_tool_input_payload(self) -> None:
