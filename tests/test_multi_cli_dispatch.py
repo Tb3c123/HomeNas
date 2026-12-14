@@ -82,6 +82,49 @@ class MultiCliDispatchTests(unittest.TestCase):
         follow = build_backend_cmd("agy", "agy", "OmniChat", "lead", "t2", "Hi", new_project=False)
         self.assertIn("--project", follow)
 
+    def test_omnichat_http_bridge_for_claude_and_codex(self) -> None:
+        import http.server
+        import json
+        import os
+        import threading
+        from unittest.mock import patch
+
+        received: list[tuple[str, dict[str, object]]] = []
+
+        class _Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                received.append((self.headers.get("X-Internal-Token", ""), body))
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"text": "SubAgentCard OK"}).encode("utf-8"))
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+                ws = pathlib.Path(tmp)
+                pdir = ws / "OmniChat"
+                pdir.mkdir(parents=True)
+                (pdir / "project.yaml").write_text('project:\n  id: omnichat\n  name: "OmniChat"\n', encoding="utf-8")
+                url = f"http://127.0.0.1:{srv.server_address[1]}/internal/dispatch"
+                with patch.dict(os.environ, {"OMNICHAT_INTERNAL_URL": url, "OMNICHAT_INTERNAL_TOKEN": "sec-123", "OMNICHAT_THREAD_ID": "th-9"}):
+                    res = dispatch_call("omnichat", "dev-backend", "Build API", workspace_root=ws, backend="claude")
+                self.assertEqual(res["status"], "DONE")
+                self.assertIn("SubAgentCard OK", res["summary"])
+                self.assertEqual(received[0][0], "sec-123")
+                self.assertEqual(received[0][1]["cli"], "claude")
+                self.assertEqual(received[0][1]["thread_id"], "th-9")
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

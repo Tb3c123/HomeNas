@@ -26,6 +26,7 @@ CORE_RULE = (
     "- Lazy-Load 105 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
     "- Phân công 3-CLI: `agy`=Plan/UI (`.ai/PLAN.md`), `claude`=Core Code, `codex`=Review (`git diff <= 250` dòng → `.ai/REVIEW.md`, cấm đọc full repo).\n"
     "- Luôn cập nhật cột & comment `<= 5` dòng lên Kanboard (`--author dept-dev`) khi bắt đầu, sửa đổi hoặc xong task.\n"
+    "- **OmniChat-Aware:** Khi có `OMNICHAT_INTERNAL_URL`, ưu tiên MCP `delegate_to_cli` (hoặc `cli_dispatch`) để stream `SubAgentCard`; cấm tự spawn `agy -p` tạo conversation mồ côi.\n"
     "- Đẩy cache test/lint/build vào `/tmp` (`PYTHONDONTWRITEBYTECODE=1`, `/tmp/.ruff_cache`, `/tmp/.pytest_cache`).\n"
     "- Tuân thủ ToS Multi-CLI: chỉ gọi binary chính chủ (`agy`, `claude`, `codex`), không proxy/extract OAuth token.\n"
 )
@@ -144,6 +145,5 @@ def main(argv: list[str] | None = None) -> int:
     out = sync_workspace(pathlib.Path(args.sync_all)) if args.sync_all else ensure_cli_bridge(pathlib.Path(args.project_dir))
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
-
 if __name__ == "__main__":
     sys.exit(main())

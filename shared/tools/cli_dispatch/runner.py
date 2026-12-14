@@ -7,12 +7,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from shared.tools.cli_dispatch import conversations
-from shared.tools.cli_dispatch.adapters import (
-    build_backend_cmd,
-    build_review_context,
-    resolve_backend_candidates,
-)
+from shared.tools.cli_dispatch import adapters, conversations, omnichat_bridge
 from shared.tools.cli_dispatch.plugins import temporary_plugins
 from shared.tools.cli_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
 from shared.tools.run_state.store import DEFAULT_RUNS_DIR, append_step, save_artifact
@@ -56,26 +51,29 @@ def _run_once(
         cid = conversation_id
     if busy:
         return busy
-    ctx = build_review_context(proj_dir) if (stage == "review" and backend == "codex") else ""
+    ctx = adapters.build_review_context(proj_dir) if (stage == "review" and backend == "codex") else ""
     effective_prompt = f"{prompt.strip()}\n\n{ctx}" if ctx else prompt
-    is_new_proj = backend == "agy" and not cid and not new_session and conversations.needs_new_project(proj, agy_bin=bin_path, state_base=state_base)
-    before_ids = {c["id"] for c in conversations.list_conversations(agy_bin=bin_path)} if (backend == "agy" and not cid) else set()
-    cmd = build_backend_cmd(backend, bin_path, proj["name"], role, task_id, effective_prompt, model, effort, tier, cid, new_project=is_new_proj)
-    env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
-    with temporary_plugins(bin_path, proj.get("plugins") or [], active=(backend == "agy" and task_id != "batch")):
-        try:
-            proc = subprocess.run(cmd, cwd=str(proj_dir), env=env, text=True, capture_output=True, timeout=timeout, check=False)
-            raw_out = (proc.stdout or "") + (f"\n[STDERR]\n{proc.stderr}" if proc.stderr else "")
-            if _is_rate_limited(proc.stdout or "", proc.stderr or ""):
-                status, summary = "RATE_LIMITED", "HTTP 429 rate limit hit (fail-fast, 0 retries)."
-            elif proc.returncode == 0:
-                status, summary = "DONE", _summarize_output(proc.stdout or "")
-            else:
-                status, summary = "FAILED", _summarize_output(proc.stderr or proc.stdout or f"exit={proc.returncode}")
-        except subprocess.TimeoutExpired as exc:
-            status, raw_out, summary = "TIMEOUT", f"Timeout after {timeout}s: {exc}", f"Timed out after {timeout}s (fail-fast)."
-    if backend == "agy" and not cid and status == "DONE":
-        cid = conversations.record_new_conversation(state_base, role, before_ids, agy_bin=bin_path)
+    if omnichat_bridge.should_use_omnichat(backend):
+        status, raw_out, summary = omnichat_bridge.dispatch_via_omnichat(backend, role, effective_prompt, model, proj_dir, cid=cid, timeout=timeout)
+    else:
+        is_new_proj = backend == "agy" and not cid and not new_session and conversations.needs_new_project(proj, agy_bin=bin_path, state_base=state_base)
+        before_ids = {c["id"] for c in conversations.list_conversations(agy_bin=bin_path)} if (backend == "agy" and not cid) else set()
+        cmd = adapters.build_backend_cmd(backend, bin_path, proj["name"], role, task_id, effective_prompt, model, effort, tier, cid, new_project=is_new_proj)
+        env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
+        with temporary_plugins(bin_path, proj.get("plugins") or [], active=(backend == "agy" and task_id != "batch")):
+            try:
+                proc = subprocess.run(cmd, cwd=str(proj_dir), env=env, text=True, capture_output=True, timeout=timeout, check=False)
+                raw_out = (proc.stdout or "") + (f"\n[STDERR]\n{proc.stderr}" if proc.stderr else "")
+                if _is_rate_limited(proc.stdout or "", proc.stderr or ""):
+                    status, summary = "RATE_LIMITED", "HTTP 429 rate limit hit (fail-fast, 0 retries)."
+                elif proc.returncode == 0:
+                    status, summary = "DONE", _summarize_output(proc.stdout or "")
+                else:
+                    status, summary = "FAILED", _summarize_output(proc.stderr or proc.stdout or f"exit={proc.returncode}")
+            except subprocess.TimeoutExpired as exc:
+                status, raw_out, summary = "TIMEOUT", f"Timeout after {timeout}s: {exc}", f"Timed out after {timeout}s (fail-fast)."
+        if backend == "agy" and not cid and status == "DONE":
+            cid = conversations.record_new_conversation(state_base, role, before_ids, agy_bin=bin_path)
     art = save_artifact(task_id, f"{backend}-{role}-{int(time.time())}", raw_out, base_dir=state_base)
     append_step(task_id, step=depth + 1, action=f"dispatch:{backend}:{proj['id']}:{role}", status=status.lower(), ref=art["ref"], note=summary, base_dir=state_base)
     icon = {"DONE": "✅", "RATE_LIMITED": "⏳", "TIMEOUT": "⏱️"}.get(status, "❌")
@@ -96,7 +94,7 @@ def dispatch_call(
     proj_dir = pathlib.Path(proj["dir"])
     state_base = runs_dir or (proj_dir / DEFAULT_RUNS_DIR)
     last_res: dict[str, Any] = {}
-    for b_name, b_path in resolve_backend_candidates(backend, agy_bin=agy_bin, backend_bins=backend_bins, stage=stage):
+    for b_name, b_path in adapters.resolve_backend_candidates(backend, agy_bin=agy_bin, backend_bins=backend_bins, stage=stage):
         last_res = _run_once(b_name, b_path, proj, proj_dir, state_base, role, task_id, prompt, model, effort, tier, timeout, depth, conversation_id, new_session, stage=stage)
         if last_res["status"] != "RATE_LIMITED":
             return last_res
@@ -132,7 +130,7 @@ def dispatch_async(
     if depth >= MAX_HOP_DEPTH:
         return _blocked_reply(project, role)
     proj = resolve_project(project, workspace_root=workspace_root)
-    b_name, b_path = resolve_backend_candidates(backend, agy_bin=agy_bin, stage=stage)[0]
+    b_name, b_path = adapters.resolve_backend_candidates(backend, agy_bin=agy_bin, stage=stage)[0]
     cid, busy = conversations.pick_conversation(proj, role, b_path, conversation_id, new_session) if b_name == "agy" else (conversation_id, None)
     if busy:
         return busy
@@ -141,7 +139,7 @@ def dispatch_async(
     out_dir = state_base / task_id / "artifacts"
     out_dir.mkdir(parents=True, exist_ok=True)
     log_file = out_dir / f"{b_name}-{role}-async.txt"
-    cmd = build_backend_cmd(b_name, b_path, proj["name"], role, task_id, prompt, model, effort, tier, cid)
+    cmd = adapters.build_backend_cmd(b_name, b_path, proj["name"], role, task_id, prompt, model, effort, tier, cid)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
     with log_file.open("w", encoding="utf-8") as fp:
         proc = subprocess.Popen(cmd, cwd=str(proj_dir), env=env, stdout=fp, stderr=subprocess.STDOUT, start_new_session=True)
