@@ -54,6 +54,7 @@ class ProjectScaffoldTests(unittest.TestCase):
             self.assertEqual(manifest["max_lines_per_file"], 150)
 
             self.assertIn("Hướng dẫn 2 bước bắt đầu", res["kickoff_prompt"])
+            self.assertIn("OmniChat (`:8098`)", res["kickoff_prompt"])
             self.assertIn("Kanboard Project #2", res["kickoff_prompt"])
             self.assertIn("Web bán hàng cá nhân", res["kickoff_prompt"])
             agents_txt = (proj_dir / "AGENTS.md").read_text(encoding="utf-8")
@@ -62,11 +63,22 @@ class ProjectScaffoldTests(unittest.TestCase):
             self.assertIn("/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md", agents_txt)
             self.assertIn("./DESIGN.md", agents_txt)
             self.assertIn("design-md-system", agents_txt)
+            self.assertIn('"mcp-stitch"', yaml_txt)
             self.assertIn("/mnt/disk1/Workspace/shared/dev_skills", yaml_txt)
             self.assertIn("@[AGENTS.md](AGENTS.md)", gemini_txt)
             self.assertNotIn("/Workspace/HomeNas/", agents_txt)
             self.assertNotIn("/Workspace/HomeNas/", yaml_txt)
             self.assertEqual(audit_repository(proj_dir), [])
+
+    def test_ensure_omnichat_lead_is_non_fatal_when_missing_or_unreachable(self) -> None:
+        from shared.tools.project_loader.scaffold import ensure_omnichat_lead
+
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            missing = pathlib.Path(tmp) / "no_token"
+            self.assertFalse(ensure_omnichat_lead("demo", "Demo", token_file=missing))
+            tok = pathlib.Path(tmp) / "tok"
+            tok.write_text("secret-tok", encoding="utf-8")
+            self.assertIsInstance(ensure_omnichat_lead("demo", "Demo", token_file=tok), bool)
 
     def test_bootstrap_workspace_shared_symlinks_and_legacy_child_migration(self) -> None:
         from shared.tools.project_loader.bootstrap_workspace import (
