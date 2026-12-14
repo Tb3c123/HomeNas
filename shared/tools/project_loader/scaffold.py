@@ -107,7 +107,7 @@ def scaffold_project(
     )
     (proj_dir / "AGENTS.md").write_text(
         f"# {name} — Project Identity (`AGENTS.md`)\n\n"
-        f"> **BẮT BUỘC ĐẦU PHIÊN:** Đọc ngay tệp luật gốc `/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md` để nạp quy trình 11 Micro-Agents, mục lục 104 Skills (`/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md`) và toàn bộ Guardrails mới nhất.\n\n"
+        f"> **BẮT BUỘC ĐẦU PHIÊN:** Đọc `/mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md` & `MULTI_CLI_PIPELINE.md` để nạp 11 Micro-Agents, phân công 3-CLI (`cli_dispatch --stage plan|code|review|ui`), mục lục 105 Skills (`/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md`) và Guardrails.\n\n"
         f"- **Định danh Dự án:** `{slug.lower()}` (`{name}`) — Bộ nhớ riêng: `./memory/MEMORY.md`.\n"
         f"- **Đánh giá Plugin khi Khởi động:** Lead tự đánh giá quy mô để đề xuất PO bật hoặc bỏ qua `agy plugin install https://github.com/obra/superpowers` (chỉ bật cho dự án lớn, giữ nhẹ ngữ cảnh) và chỉ gợi ý `scenario-labs/skills` nếu làm Game/3D/AI Media.\n"
         f"- **Hệ thống Thiết kế (`DESIGN.md`):** Nếu có `./DESIGN.md` tại gốc dự án, `dev-ux-ui`/`dev-frontend` bắt buộc đọc và bám sát trước khi dựng Prototype/UI (dùng skill `design-md-system`).\n"

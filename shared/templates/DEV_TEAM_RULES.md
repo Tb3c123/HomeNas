@@ -6,6 +6,7 @@
 - **Product & Design:** `dev-pm-lead` (Điều phối & Spec), `dev-ba` (Nghiệp vụ & Edge cases), `dev-ux-ui` (User flow, Design System, WCAG AA).
 - **Architecture & Coding:** `dev-architect` (Clean/Hexagonal/ADR/API Contract), `dev-backend`, `dev-frontend`, `dev-refactor` (Code Review & chống phình dòng).
 - **QA, Security & Delivery:** `dev-qa-tester` (TDD Red-Green-Refactor), `dev-security-reviewer` (OWASP/STRIDE/Secrets), `dev-devops` (Docker/CI-CD/Rollback), `dev-docs-curator` (Docs/Mermaid/Changelog).
+- **Phân công cứng 3-CLI ([`MULTI_CLI_PIPELINE.md`](/mnt/disk1/Workspace/shared/templates/MULTI_CLI_PIPELINE.md)):** `--stage plan`/`ui` (`agy` Pro: Lead/BA/Architect/UX-UI/E2E) lập `.ai/PLAN.md`; `--stage code` (`claude` Pro: Backend/Frontend/Refactor) viết core logic; `--stage review` (`codex` Goldfish: QA/Security, **cấm đọc cả repo**, chỉ nhận `git diff <= 250 dòng`) xuất `.ai/REVIEW.md`. Chạy song song bắt buộc chia file sở hữu hoặc `git worktree` (cấm nhân bản `node_modules`/`.venv`).
 
 ## 2. Cơ chế Nạp Ngữ cảnh & 104 Dev Skills (Lazy Load qua `/Workspace/shared`)
 1. **Đầu phiên:** Đọc `/mnt/disk1/Workspace/shared/memory/USER.md` + `./memory/MEMORY.md` của dự án hiện tại.
