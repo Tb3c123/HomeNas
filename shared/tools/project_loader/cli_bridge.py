@@ -11,17 +11,19 @@ from typing import Any
 from shared.tools.project_loader.loader import load_project_manifest
 
 MCP_CATALOG: dict[str, dict[str, Any]] = {
-    "mcp-context7": {"command": "npx", "args": ["-y", "@upstash/context7-mcp"]},
-    "mcp-github": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"]},
-    "mcp-sqlite-ro": {"command": "python3", "args": ["/mnt/disk1/Workspace/shared/tools/mcp_servers/sqlite_ro_mcp.py"]},
-    "mcp-playwright": {"command": "npx", "args": ["@playwright/mcp@latest", "--headless"]},
-    "mcp-code-graph-rag": {"command": "code-graph-rag-mcp", "args": []},
+    "mcp-context7": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["-y", "@upstash/context7-mcp"]},
+    "mcp-github": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"]},
+    "mcp-sqlite-ro": {"targets": ("agy", "claude", "codex"), "command": "python3", "args": ["/mnt/disk1/Workspace/shared/tools/mcp_servers/sqlite_ro_mcp.py"]},
+    "mcp-playwright": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["@playwright/mcp@latest", "--headless"]},
+    "mcp-code-graph-rag": {"targets": ("agy", "claude", "codex"), "command": "code-graph-rag-mcp", "args": [], "env": {"SQLITE_GRAPH_PATH": "/mnt/disk1/Workspace/.cache/cgr/graph.sqlite"}},
+    "agy-fast": {"targets": ("agy",)},
+    "conductor": {"targets": ("agy",)},
 }
 
 CORE_RULE = (
     "# Core Guardrails (3-CLI Shared)\n\n"
     "- Mọi file code/docs/test/script `<= 150` dòng (chống lách `;`).\n"
-    "- Lazy-Load 104 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
+    "- Lazy-Load 105 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
     "- Đẩy cache test/lint/build vào `/tmp` (`PYTHONDONTWRITEBYTECODE=1`, `/tmp/.ruff_cache`, `/tmp/.pytest_cache`).\n"
     "- Tuân thủ ToS Multi-CLI: chỉ gọi binary chính chủ (`agy`, `claude`, `codex`), không proxy/extract OAuth token.\n"
 )
@@ -61,15 +63,28 @@ def _sync_local_skills(proj_dir: pathlib.Path, agents_skills_dir: pathlib.Path) 
     return linked
 
 
-def _build_mcp_servers(plugins: list[str]) -> dict[str, dict[str, Any]]:
-    return {p: MCP_CATALOG[p] for p in plugins if p in MCP_CATALOG}
+def _build_mcp_servers(plugins: list[str], target_cli: str = "claude") -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for p in plugins:
+        spec = MCP_CATALOG.get(p)
+        if not spec or target_cli not in spec.get("targets", ()) or "command" not in spec:
+            continue
+        entry: dict[str, Any] = {"command": spec["command"], "args": spec.get("args", [])}
+        if spec.get("env"):
+            entry["env"] = dict(spec["env"])
+        out[p] = entry
+    return out
 
 
 def _render_codex_toml(mcp_servers: dict[str, dict[str, Any]]) -> str:
     lines = ['sandbox_mode = "workspace-write"', 'approval_policy = "on-failure"', ""]
     for name, cfg in mcp_servers.items():
         args_str = ", ".join(f'"{a}"' for a in cfg.get("args", []))
-        lines.extend([f'[mcp_servers."{name}"]', f'command = "{cfg["command"]}"', f"args = [{args_str}]", ""])
+        lines.extend([f'[mcp_servers."{name}"]', f'command = "{cfg["command"]}"', f"args = [{args_str}]"])
+        if cfg.get("env"):
+            env_pairs = ", ".join(f'{k} = "{v}"' for k, v in cfg["env"].items())
+            lines.append(f"env = {{ {env_pairs} }}")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -99,48 +114,37 @@ def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) 
         _ensure_symlink(base / cmds_name, "../.agents/workflows")
 
     guard_cmd = "python3 /mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py"
-    claude_settings = {
-        "hooks": {
-            "PreToolUse": [
-                {"matcher": "Bash|Edit|Write", "hooks": [{"type": "command", "command": guard_cmd}]}
-            ]
-        }
-    }
+    claude_settings = {"hooks": {"PreToolUse": [{"matcher": "Bash|Edit|Write", "hooks": [{"type": "command", "command": guard_cmd}]}]}}
     (proj_dir / ".claude" / "settings.json").write_text(json.dumps(claude_settings, indent=2) + "\n", encoding="utf-8")
 
-    mcp_servers = _build_mcp_servers(active_plugins)
-    (proj_dir / ".mcp.json").write_text(json.dumps({"mcpServers": mcp_servers}, indent=2) + "\n", encoding="utf-8")
-
+    claude_mcp = _build_mcp_servers(active_plugins, target_cli="claude")
+    codex_mcp = _build_mcp_servers(active_plugins, target_cli="codex")
+    (proj_dir / ".mcp.json").write_text(json.dumps({"mcpServers": claude_mcp}, indent=2) + "\n", encoding="utf-8")
     codex_dir = proj_dir / ".codex"
     codex_dir.mkdir(parents=True, exist_ok=True)
-    (codex_dir / "config.toml").write_text(_render_codex_toml(mcp_servers), encoding="utf-8")
+    (codex_dir / "config.toml").write_text(_render_codex_toml(codex_mcp), encoding="utf-8")
 
     gi = proj_dir / ".gitignore"
     gi_text = gi.read_text(encoding="utf-8") if gi.is_file() else ""
     if ".ai/" not in gi_text.splitlines():
         gi.write_text((gi_text.rstrip() + "\n.ai/\n").lstrip("\n"), encoding="utf-8")
-    return {"project_dir": str(proj_dir), "linked_skills": linked_skills, "mcp_servers": sorted(mcp_servers)}
+    return {"project_dir": str(proj_dir), "linked_skills": linked_skills, "mcp_servers": sorted(claude_mcp), "codex_mcp": sorted(codex_mcp)}
 
 
 def sync_workspace(workspace_root: pathlib.Path) -> list[dict[str, Any]]:
-    results: list[dict[str, Any]] = []
     if not workspace_root.is_dir():
-        return results
-    for entry in sorted(workspace_root.iterdir()):
-        if entry.is_dir() and (entry / "project.yaml").is_file():
-            results.append(ensure_cli_bridge(entry))
-    return results
+        return []
+    return [ensure_cli_bridge(e) for e in sorted(workspace_root.iterdir()) if e.is_dir() and (e / "project.yaml").is_file()]
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cli-bridge", description="Sync 3-CLI bridge (.agents, .claude, .codex, .mcp.json)")
-    parser.add_argument("--project-dir", default=".", help="Target project directory")
-    parser.add_argument("--sync-all", help="Sync all projects with project.yaml under workspace root")
+    parser.add_argument("--project-dir", default=".")
+    parser.add_argument("--sync-all")
     args = parser.parse_args(argv)
     out = sync_workspace(pathlib.Path(args.sync_all)) if args.sync_all else ensure_cli_bridge(pathlib.Path(args.project_dir))
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

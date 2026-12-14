@@ -21,6 +21,7 @@
 - **Kiểm tra auth & help:** `codex login status` | `codex exec --help`
 - **Input/Context:** Đọc `AGENTS.md` và `.codex/config.toml`; chỉ cấp `git diff` (`<= 250` dòng, lọc lockfile) + tóm tắt `.ai/PLAN.md` (`<= 40` dòng).
 
-## 4. Điều phối Thống nhất (`shared/tools/cli_dispatch`)
+## 4. Điều phối & Tương thích MCP/Plugin (`cli_dispatch` + `cli_bridge`)
 - `python3 -m shared.tools.cli_dispatch.cli call --project <slug> --role <role> --stage <plan|code|review|ui> --prompt "..."`
 - Cờ `--backend {auto,agy,claude,codex}` cho phép ép backend hoặc failover `429` tự động.
+- **Ma trận `targets` từng CLI:** `mcp-sqlite-ro`, `mcp-github`, `mcp-context7`, `mcp-playwright`, `mcp-code-graph-rag` hỗ trợ `("agy", "claude", "codex")`; `agy-fast`, `conductor` chỉ hỗ trợ `("agy",)`. Mọi MCP/Plugin mới ưu tiên tương thích cả 3 CLI.

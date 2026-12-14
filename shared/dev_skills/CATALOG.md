@@ -22,13 +22,14 @@
 | `writing-for-agents` | Viết `AGENTS.md`/`SKILL.md` cô đọng, ít tốn token, dễ kiểm chứng |
 | `viet-nhu-nguoi` | Viết & biên tập tiếng Việt tự nhiên (bỏ giọng AI), `scan.py` & `check_facts.py` |
 
-## 2. UI/UX Sạch, Đẹp & Tương Tác Chuẩn (17 Skills)
+## 2. UI/UX Sạch, Đẹp & Tương Tác Chuẩn (18 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
 | `ui-ux-designer` | User flow, wireframe, IA, trạng thái component cơ bản |
 | `design-md-system` | Thiết lập `./DESIGN.md` từ `getdesign.md` (MIT) / Google Stitch trước khi dựng UI |
 | `gemini-frontend-design` | Thiết kế web/app tinh chỉnh riêng cho Gemini 4: layout, màu, type, motion (bản gốc) |
 | `frontend-aesthetic-design` | Thẩm mỹ có chủ đích, chống "AI slop", visual hierarchy sạch |
+| `unslop` | Audit & sửa UI vibecoded qua 9 pass chuẩn thiết kế (bản gốc `heydamir/unslop`, CC-BY-4.0, dùng PNG) |
 | `design-tokens-oklch` | Hệ màu OKLCH đều mắt, tinted neutrals, dark/light surface |
 | `typography-and-hierarchy` | Font pairing, modular scale, measure `45–75ch`, `tabular-nums` |
 | `tailwind-design-system` | Tailwind semantic tokens, dark mode, CVA variants |

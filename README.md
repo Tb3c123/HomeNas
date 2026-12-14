@@ -27,10 +27,10 @@ Hệ thống điều phối và tự động hóa Home NAS (**Linux/Debian + Doc
 
 👉 Xem hướng dẫn chi tiết từng bước (cả Docker, mở rộng nhân sự, gọi chéo `cli_dispatch`, tạo dự án con & sửa lỗi thường gặp) tại **[`docs/13-quickstart-and-multi-project.md`](docs/13-quickstart-and-multi-project.md)**.
 
-## Kiến trúc Cốt lõi (`v2.4.2+`)
+## Kiến trúc Cốt lõi (`v2.5.0`)
 - **Main-First & Mở rộng Linh hoạt:** Luôn khởi đầu gọn nhẹ chỉ với `[HomeNas] Main`; các phòng ban (`Dept-NasOps`, `Dept-Media`, `Liam`, hoặc phòng ban tùy chỉnh) và các dự án phần mềm độc lập (11 Micro-Agents qua `scaffold.py`) được mở rộng tự động khi cần.
-- **Tự động gọi chéo đúng Tab UI (`cli_dispatch`):** Các phòng ban và dự án con mặc định tự gọi nhau qua `shared/tools/cli_dispatch/cli.py`, tự tra `agy conversations list` và đẩy thẳng vào đúng tab UI đang mở bằng `-r <id> -p` (`gemini-4-hydrogen` `low`/`medium`, `AGY_DISPATCH_DEPTH <= 2`, 0 retry khi `429`).
-- **Kho 89 Dev Skills & 5 MCP Plugins:** Lazy Load qua `skills/dept-dev/CATALOG.md` (tuyển chọn từ `obra/superpowers`, `mattpocock/skills`, `ponytail`, `code-simplifier`, `design-md-system`...) + AI tự đánh giá khi tạo dự án mới.
+- **Tự động gọi chéo & Điều phối 3-CLI (`cli_dispatch` + `cli_bridge`):** Hỗ trợ cả `agy`, `claude`, `codex` qua `shared/tools/cli_dispatch/cli.py` (`--stage plan|code|review|ui`, failover `429`, Codex diff `<= 250` dòng) và chia sẻ `.agents/`, `.claude/`, `.codex/`, `.mcp.json` theo `targets` từng CLI.
+- **Kho 105 Dev Skills & 5 MCP Plugins:** Lazy Load qua `shared/dev_skills/CATALOG.md` (tuyển chọn từ `obra/superpowers`, `mattpocock/skills`, `ponytail`, `code-simplifier`, `design-md-system`, `unslop`, `google/skills`...) + kiểm tra ToS/Freshness 30 ngày (`doctor.py`).
 - **0-Token Guardrails:** Trần cứng **≤ 150 dòng/file**, Promote-to-Package (≤ 10 file/thư mục), `run_state` checkpoint mỗi 10 bước & Auto-Rollover chống tràn context.
 
 ## Bản đồ Tài liệu (`docs/`)

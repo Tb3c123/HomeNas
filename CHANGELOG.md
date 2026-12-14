@@ -2,6 +2,13 @@
 
 Tất cả thay đổi quan trọng của dự án **HomeNas (Smart Home AI Orchestrator)** được ghi nhận tại đây theo chuẩn [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [v2.5.0] - 2026-12-14 *(Unified 3-CLI Architecture: `cli_dispatch`, `cli_bridge`, ToS Freshness & `unslop`)*
+- **Added:** Đổi `agy_dispatch` → `shared/tools/cli_dispatch` (`--stage plan|code|review|ui`, Codex diff cap `<= 250` dòng), `cli_bridge.py` (`targets` từng CLI, `.agents/`, `.claude/`, `.codex/`, `.mcp.json`), `docs/14`, `docs/15`, `freshness.py` + `cli_storage_footprint` trong `doctor.py`, `.github/workflows/cli-tos-freshness.yml`, Goldfish 1–2 pass (`plan-code-review.md`) & skill #105 `unslop` (Lazy-Load, `CC-BY-4.0`).
+- **Changed:** Chuẩn hóa kho skill về `shared/dev_skills` (bỏ symlink `shared/skills/dept-dev`), thêm `3-CLI Compatibility Gate` vào `DEV_TEAM_RULES.md`.
+
+## [v2.3.0–v2.4.2] - 2026-12-08 *(104 Dev Skills, `agy-fast`, `doctor`, `run_state` & Multi-CLI Adapters)*
+- **Added:** Mở rộng lên 104 Dev Skills (`obra/superpowers`, `mattpocock/skills`, `ponytail`, `code-simplifier`, `design-md-system`, `google/skills`), `doctor.py`, `run_state`, `pre_tool_guard.py` (`--audit-skills`) & adapter `claude`/`codex`.
+
 ## [v2.2.0] - 2026-11-25 *(78 Dev Skills & 5 MCP Plugins: `viet-nhu-nguoi` + Lightweight `code-graph-rag`)*
 - **Added:** Skill #77 `viet-nhu-nguoi` (`SKILL.md` + `scripts/scan.py` & `check_facts.py`, MIT); Skill #78 `code-graph-rag` (`SKILL.md`, MIT) & On-Demand MCP Plugin #5 `mcp-code-graph-rag` (`SQLITE_GRAPH_PATH=/mnt/disk1/Workspace/.cache/cgr/graph.sqlite`, không Memgraph/semantic) trong `sync_mcp_plugins.py`.
 - **Changed:** Cập nhật `CATALOG.md` (76→78), `DEV_TEAM_RULES.md` (thêm **Badge `🧩 Skills`** & **Design-Preview Gate Cách 1**), `scaffold.py`, `test_dev_skills_pack.py` & `test_mcp_plugins.py`.
@@ -123,28 +130,8 @@ Tất cả thay đổi quan trọng của dự án **HomeNas (Smart Home AI Orch
 ### Changed
 - `skills/director/orchestrate-and-digest/SKILL.md` & `AGENTS.md`: Chỉ cần nhắn tự nhiên vào `Main` (*"Tạo dự án A..."*), `Main` tự dựng dự án mới & trả Prompt Khởi động; thu gọn `dept-dev` trong `HomeNas` về bảo trì lõi HomeNas.
 
-## [v1.1.2] - 2026-11-20 *(Kanboard Human-Named Agent Users & --author Attribution)*
-### Added
-- `shared/tools/kanboard_client/bootstrap.py`: Tự động tạo 5 tài khoản nhân sự AI trên Kanboard (`Alex (Director)`, `Marcus (NAS Ops)`, `Elena (Media)`, `Liam (Dev Lead)`, `Sentinel (Watchdog)`) và gán vào Project #1.
-- `shared/tools/kanboard_client/service.py` & `cli.py`: Bổ sung cờ `--author` tự ánh xạ `username → user_id` và gắn prefix `[<role>]` cho bình luận/thẻ.
-### Changed
-- `tools/nas_ops/inspector_cli.py`, `AGENTS.md` & `tests/test_sprint1_platform.py`: Đồng bộ `author="watchdog"`, cập nhật danh tính nhân sự trong `AGENTS.md` và bổ sung unit test định danh tác giả.
-
-## [v1.1.1] - 2026-11-19 *(2-Way Copy-Ready Return Prompts: Sub-Chats → Main)*
-### Added
-- `AGENTS.md` & `skills/director/orchestrate-and-digest/SKILL.md`: Bổ sung mẫu **Return Prompt copy 1 chạm (`📤 Dán lại vào khung [Main]`)** bắt buộc ở cuối mỗi phiên Sub-Chat, hoàn thiện vòng giao tiếp 2 chiều siêu nhanh giữa 4 khung sidebar.
-
-## [v1.1.0] - 2026-11-19 *(Clean 4-Command Telegram Bot & Remote Control /reconnect)*
-### Added
-- `tools/nas_ops/tg_commands.py`: Tự động xóa lệnh thừa cũ (`deleteMyCommands` + `setMyCommands`) chỉ giữ đúng 4 lệnh `/status`, `/reconnect`, `/digest`, `/help`, khóa cứng `TELEGRAM_CHAT_ID`.
-- `platform/agy-config/remote_keeper.sh`: Vòng lặp siêu nhẹ giữ `agy remote-control start --name home-nas` luôn sống và xử lý cờ `.state/reconnect_remote.flag` không cần mở `EXEC: 1`.
-- `tests/test_tg_commands.py`: Bộ unit test kiểm chứng dọn menu, khóa whitelist `chat_id` và luồng `/reconnect`.
-### Changed
-- `tools/nas_ops/inspector_cli.py` & `docs/10-casaos-golive-runbook.md`: Tích hợp luồng nền Telegram vào `--daemon` và hướng dẫn chạy `remote_keeper.sh`.
-
-## [v1.0.0–v1.0.10] - 2026-11-19 *(Sprint 1–5 Complete, Safe-Turbo, 4-Frame Workflow & Security Backlog)*
-### Added
-- Toàn bộ hạ tầng Shared Platform (Sprint 1–5), `AGENTS.md`, Safe-Turbo (`apply_safe_turbo.py`), tương thích API Kanboard thực tế, quy chuẩn Read-Smooth / Plan-Before-Mutate, luồng 4 khung Handoff Prompt và backlog bảo mật (`docs/11-backlog-security-hardening.md`).
+## [v1.0.0–v1.1.2] - 2026-11-20 *(Sprint 1–5 Complete, Safe-Turbo, Kanboard Users & Telegram Remote Keeper)*
+- Hoàn thiện Shared Platform (Sprint 1–5), `AGENTS.md`, Safe-Turbo, Kanboard `--author` attribution, 2-way Return Prompts, Telegram `/status|/reconnect|/digest|/help` & `remote_keeper.sh`.
 
 ---
 *Lịch sử thiết kế Phase 1–4 (`v0.1.0` → `v1.0.0-design-complete`) được lưu trữ tại [`docs/changelog-v0-design.md`](docs/changelog-v0-design.md) để đảm bảo trần ≤ 150 dòng/file.*
