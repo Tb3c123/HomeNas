@@ -5,6 +5,7 @@
       "Bash(git diff*)",
       "Bash(python3 -m unittest*)",
       "Bash(python3 -m pytest*)",
+      "Bash(python3 *memory_manager*)",
       "Bash(ruff check*)",
       "Bash(PYTHONDONTWRITEBYTECODE=1*)"
     ],
