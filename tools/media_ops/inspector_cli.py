@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import os
 import pathlib
 import sys
 
@@ -38,8 +39,10 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     if args.cmd == "init-mirror":
-        created = ensure_mirror_structure([pathlib.Path(args.disk1), pathlib.Path(args.disk2)])
-        print(json.dumps({"created_count": len(created), "created": created}, separators=(",", ":")))
+        roots = [pathlib.Path(args.disk1), pathlib.Path(args.disk2)]
+        skipped = [str(r) for r in roots if not os.path.ismount(r)]
+        created = ensure_mirror_structure([r for r in roots if str(r) not in skipped])
+        print(json.dumps({"created_count": len(created), "created": created, "skipped_unmounted": skipped}, separators=(",", ":")))
     elif args.cmd == "route":
         info = select_target_disk(
             media_type=args.type,

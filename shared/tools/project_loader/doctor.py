@@ -12,9 +12,10 @@ from typing import Any
 from shared.tools.cli_dispatch.freshness import DEFAULT_CONTRACTS, run_freshness_check
 from shared.tools.cli_dispatch.plugins import list_enabled_plugins
 from shared.tools.guardrails.skill_audit import audit_skills_tree
+from shared.tools.project_loader.cli_footprint import prunable_paths
 
 HEAVY_GLOBAL_PLUGINS = {"science", "flutter", "android-cli-plugin", "superpowers"}
-MAX_CLI_FOOTPRINT_MB = 200.0
+MAX_CLI_FOOTPRINT_MB = 300.0  # applies to prunable sessions/logs only; installed binaries are INFO
 
 
 def _dir_size_mb(path: pathlib.Path) -> float:
@@ -90,11 +91,14 @@ def run_doctor(
         if not core_ok:
             warnings.append("Core containers (kanboard / homenas-watchdog) not both running")
 
-    total_mb = round(sum(_dir_size_mb(p) for p in [pathlib.Path.home() / ".claude", pathlib.Path.home() / ".codex", pathlib.Path.home() / ".gemini", repo_root / ".state" / "runs"]), 1)
+    home = pathlib.Path.home()
+    total_mb = round(sum(_dir_size_mb(p) for p in prunable_paths(home, repo_root)), 1)
+    all_mb = round(sum(_dir_size_mb(p) for p in [home / ".claude", home / ".codex", home / ".gemini"]), 1)
+    checks.append({"name": "cli_installed_footprint", "status": "INFO", "mb": round(max(all_mb - total_mb, 0.0), 1)})
     foot_ok = total_mb <= MAX_CLI_FOOTPRINT_MB
     checks.append({"name": "cli_storage_footprint", "status": "OK" if foot_ok else "WARN"})
     if not foot_ok:
-        warnings.append(f"CLI sessions/runs footprint is {total_mb} MB (> {MAX_CLI_FOOTPRINT_MB} MB); prune old logs/sessions.")
+        warnings.append(f"CLI sessions/runs footprint is {total_mb} MB (> {MAX_CLI_FOOTPRINT_MB} MB); run `python3 -m shared.tools.project_loader.cli_footprint` (dry-run) then `--apply`.")
 
     if DEFAULT_CONTRACTS.is_file():
         fresh = run_freshness_check(DEFAULT_CONTRACTS, bins={"agy": agy_bin})

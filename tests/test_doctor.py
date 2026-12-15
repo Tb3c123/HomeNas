@@ -4,6 +4,7 @@ import pathlib
 import stat
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from shared.tools.project_loader.doctor import run_doctor
 
@@ -41,7 +42,10 @@ class DoctorTests(unittest.TestCase):
             cat.parent.mkdir(parents=True)
             cat.write_text("# Catalog\n", encoding="utf-8")
 
-            res = run_doctor(repo, ws, agy_bin="/nonexistent-agy", check_docker=False)
+            fake_home = ws / "home"
+            fake_home.mkdir()
+            with patch("pathlib.Path.home", return_value=fake_home):
+                res = run_doctor(repo, ws, agy_bin="/nonexistent-agy", check_docker=False)
             names = {c["name"]: c["status"] for c in res["checks"]}
             self.assertEqual(names["workspace_shared_link"], "OK")
             self.assertEqual(names["stray_skills_audit"], "OK")

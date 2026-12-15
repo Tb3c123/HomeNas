@@ -13,6 +13,7 @@ from shared.tools.kanboard_client.service import KanboardService
 from tools.media_ops.arr_monitor import LiveMediaMonitor
 from tools.media_ops.dead_torrent_healer import DeadTorrentHealer
 from tools.nas_ops.backup_kanboard import backup_kanboard_sqlite
+from tools.nas_ops.disk_hotplug import safe_check as check_disk_hotplug
 from tools.nas_ops.emergency import EmergencyExecutor
 from tools.nas_ops.policy import ThermalPolicyEngine
 from tools.nas_ops.qbit_throttle import QbitThrottleController
@@ -54,10 +55,7 @@ class NasWatchdogCycle:
         now = float(now_ts if now_ts is not None else time.time())
         verdict = self.policy.evaluate(snap, elapsed_min=elapsed_min)
         self.reporter.record_sample_in_ram(snap, verdict)
-        level = verdict["level"]
-        reasons = "; ".join(verdict.get("reasons", []))
-
-        # Stateless reconciliation against live qBittorrent speedLimitsMode (survives restarts)
+        level, reasons = verdict["level"], "; ".join(verdict.get("reasons", []))
         should_throttle = bool(verdict.get("soft_throttle"))
         if should_throttle or level in ("NORMAL", "RECOVERY"):
             rec = self.qbit_throttle.reconcile(should_throttle=should_throttle)
@@ -100,7 +98,7 @@ class NasWatchdogCycle:
             self._last_flush_day = day
         if now.tm_hour == 3 and now.tm_min < 10 and self._last_backup_day != day:
             src = pathlib.Path("/kanboard-data/db.sqlite")
-            dst = pathlib.Path(os.environ.get("KANBOARD_BACKUP_DIR", "/mnt/disk2/Backups/kanboard"))
+            dst = pathlib.Path(os.environ.get("KANBOARD_BACKUP_DIR", "/mnt/disk1/Backups/kanboard"))
             try:
                 if src.exists():
                     backup_kanboard_sqlite(src, dst)
@@ -131,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 cycle.run_once(elapsed_min=3.0)
                 cycle.run_scheduled_housekeeping()
+                for msg in check_disk_hotplug():
+                    cycle.reporter.send_telegram(msg)
             except Exception as exc:
                 print(f"[homenas-watchdog] Cycle error: {exc}", file=sys.stderr, flush=True)
             time.sleep(180)

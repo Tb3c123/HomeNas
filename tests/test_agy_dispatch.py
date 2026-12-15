@@ -58,7 +58,9 @@ class AgyDispatchTests(unittest.TestCase):
             projs = discover_projects(ws)
             self.assertEqual(set(projs.keys()), {"homenas", "homemanager"})
 
-            res = dispatch_call("homemanager", "dev-refactor", "Audit module X", task_id="t9", workspace_root=ws, agy_bin=fake_agy)
+            with patch.dict(os.environ):
+                os.environ.pop(DEPTH_ENV_VAR, None)
+                res = dispatch_call("homemanager", "dev-refactor", "Audit module X", task_id="t9", workspace_root=ws, agy_bin=fake_agy)
             self.assertEqual(res["status"], "DONE")
             self.assertIn("OK from HomeManager depth=1 --model gemini-4-hydrogen --effort low", res["summary"])
             self.assertIn("homemanager:dev-refactor", res["receipt"])
