@@ -28,7 +28,8 @@ class CliBridgeTests(unittest.TestCase):
             self.assertEqual(json.loads((pdir / ".mcp.json").read_text(encoding="utf-8")), {"mcpServers": {}})
             settings = json.loads((pdir / ".claude" / "settings.json").read_text(encoding="utf-8"))
             self.assertIn("permissions", settings)
-            self.assertTrue((pdir / ".claude" / "agents" / "core-coder.md").is_file())
+            self.assertIn("🎭 Role:", (pdir / ".claude" / "agents" / "core-coder.md").read_text(encoding="utf-8"))
+            self.assertIn("🎭 Role:", (pdir / ".agents" / "rules" / "core-guardrails.md").read_text(encoding="utf-8"))
             self.assertIn('sandbox_mode = "workspace-write"', (pdir / ".codex" / "config.toml").read_text(encoding="utf-8"))
 
     def test_syncs_declared_mcp_plugins_from_manifest(self) -> None:

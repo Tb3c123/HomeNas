@@ -22,8 +22,9 @@ MCP_CATALOG: dict[str, dict[str, Any]] = {
 }
 CORE_RULE = (
     "# Core Guardrails (3-CLI Shared)\n\n"
+    "- Dòng 1 mỗi lượt BẮT BUỘC đứng riêng: `🎭 Role: <role> (<project>) | 🧩 Skills: <skill | none>` rồi xuống 1 dòng trống.\n"
     "- Mọi file code/docs/test/script `<= 150` dòng (chống lách `;`).\n"
-    "- Lazy-Load 105 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
+    "- Lazy-Load 107 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
     "- Phân công 3-CLI: `agy`=Plan/UI (`.ai/PLAN.md`), `claude`=Core Code, `codex`=Review (`git diff <= 250` dòng → `.ai/REVIEW.md`, cấm đọc full repo).\n"
     "- Luôn cập nhật cột & comment `<= 5` dòng lên Kanboard (`--author dept-dev`) khi bắt đầu, sửa đổi hoặc xong task.\n"
     "- **OmniChat-Aware:** Khi có `OMNICHAT_INTERNAL_URL`, ưu tiên MCP `delegate_to_cli` (hoặc `cli_dispatch`) để stream `SubAgentCard`; cấm tự spawn `agy -p` tạo conversation mồ côi.\n"
@@ -119,7 +120,7 @@ def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) 
     (proj_dir / ".claude" / "settings.json").write_text(json.dumps(claude_settings, indent=2) + "\n", encoding="utf-8")
     agents_sub = proj_dir / ".claude" / "agents"
     agents_sub.mkdir(parents=True, exist_ok=True)
-    (agents_sub / "core-coder.md").write_text("# Core Coder (Claude)\nĐọc `.ai/PLAN.md`, giữ mọi file `<= 150` dòng, chạy lint/test với `/tmp` cache, báo `STATUS | FILES | CHECK`.\n", encoding="utf-8")
+    (agents_sub / "core-coder.md").write_text("# Core Coder (Claude)\nDòng 1: `🎭 Role: dev-backend|dev-frontend (<project>) | 🧩 Skills: <skills|none>` + dòng trống.\nĐọc `.ai/PLAN.md`, giữ mọi file `<= 150` dòng, chạy lint/test với `/tmp` cache, báo `STATUS | FILES | CHECK`.\n", encoding="utf-8")
 
     claude_mcp = _build_mcp_servers(active_plugins, target_cli="claude")
     codex_mcp = _build_mcp_servers(active_plugins, target_cli="codex")

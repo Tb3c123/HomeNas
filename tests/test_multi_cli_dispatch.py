@@ -17,6 +17,7 @@ class MultiCliDispatchTests(unittest.TestCase):
         c_cmd = build_backend_cmd("claude", "claude", "OmniChat", "lead", "42", "Hi", conversation_id="s1")
         self.assertEqual(c_cmd[:4], ["claude", "-p", "--resume", "s1"])
         self.assertIn("Kanboard #42", c_cmd[-1])
+        self.assertIn("🎭 Role: lead (OmniChat)", c_cmd[-1])
         self.assertIn("Caveman Worker Mode", c_cmd[-1])
         x_new = build_backend_cmd("codex", "codex", "OmniChat", "lead", "t1", "Hi")
         self.assertEqual(x_new[:4], ["codex", "exec", "--sandbox", "workspace-write"])
