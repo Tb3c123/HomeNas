@@ -66,18 +66,19 @@ def read_load_and_ram(proc_root: pathlib.Path = pathlib.Path("/proc"), sample_de
 
 
 def parse_smartctl_output(returncode: int, stdout: str) -> dict[str, Any]:
-    if returncode == 2 or "STANDBY" in stdout.upper() or "SLEEP" in stdout.upper():
+    if returncode == 2:
         return {"status": "standby", "temp_c": None}
     try:
         data = json.loads(stdout)
         power_mode = str(data.get("power_mode", "")).lower()
-        if "standby" in power_mode:
+        if "standby" in power_mode or "sleep" in power_mode:
             return {"status": "standby", "temp_c": None}
         temp = data.get("temperature", {}).get("current")
         if isinstance(temp, (int, float)):
             return {"status": "active", "temp_c": float(temp)}
     except json.JSONDecodeError:
-        pass
+        if re.search(r"Device is in (?:STANDBY|SLEEP)", stdout, re.I):
+            return {"status": "standby", "temp_c": None}
     match = re.search(r"(?:194|190)\s+Temperature_Celsius\s+\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+(\d+)", stdout)
     if not match:
         match = re.search(r"Current Drive Temperature:\s+(\d+)", stdout)
@@ -91,10 +92,7 @@ def read_hdd_smart(device_path: str, max_stale_cycles: int = 2) -> dict[str, Any
         _LAST_VALID_HDD.pop(device_path, None)
         return {"device": device_path, "status": "disconnected", "temp_c": None}
     try:
-        proc = subprocess.run(
-            ["smartctl", "-n", "standby", "-d", "sat", "-A", "-j", device_path],
-            capture_output=True, text=True, timeout=10, check=False,
-        )
+        proc = subprocess.run(["smartctl", "-n", "standby", "-d", "sat", "-A", "-j", device_path], capture_output=True, text=True, timeout=10, check=False)
         res = parse_smartctl_output(proc.returncode, proc.stdout)
         res["device"] = device_path
         if res["status"] in ("active", "standby"):
@@ -122,15 +120,29 @@ def read_disk_usage_pct(paths: list[str] | None = None) -> dict[str, float]:
     return usage
 
 
+def _discover_extra_ata(exclude_dev: str) -> str:
+    by_id = pathlib.Path("/dev/disk/by-id")
+    if not by_id.exists():
+        return ""
+    ex_real = os.path.realpath(exclude_dev)
+    for p in sorted(by_id.glob("ata-*")):
+        if "-part" not in p.name and os.path.realpath(str(p)) != ex_real:
+            return str(p)
+    return ""
+
+
 def collect_snapshot() -> dict[str, Any]:
     d1 = os.environ.get("DISK1_BY_ID", "/dev/sda")
-    d2 = os.environ.get("DISK2_BY_ID", "/dev/sdb")
+    d2 = os.environ.get("DISK2_BY_ID", "") or _discover_extra_ata(d1)
     sys_metrics = read_load_and_ram()
+    hdds = {"disk1": read_hdd_smart(d1)}
+    if d2:
+        hdds["disk2"] = read_hdd_smart(d2)
     return {
         "cpu_temp_c": read_cpu_temp_c(),
         "cpu_pct": sys_metrics["cpu_pct"],
         "load5": sys_metrics["load5"],
         "ram_pct": sys_metrics["ram_pct"],
-        "hdds": {"disk1": read_hdd_smart(d1), "disk2": read_hdd_smart(d2)},
+        "hdds": hdds,
         "disk_usage_pct": read_disk_usage_pct(),
     }

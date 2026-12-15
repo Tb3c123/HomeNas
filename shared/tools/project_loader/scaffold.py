@@ -51,8 +51,8 @@ def _create_kanboard_dev_project(kb: KanboardClient, project_name: str) -> int:
     return pid
 
 
-def ensure_omnichat_lead(slug: str, name: str, token_file: pathlib.Path = pathlib.Path("/DATA/AppData/omnichat/internal_token")) -> bool:
-    token = os.environ.get("OMNICHAT_INTERNAL_TOKEN") or (token_file.read_text(encoding="utf-8").strip() if token_file.is_file() else "")
+def ensure_cascade_lead(slug: str, name: str, token_file: pathlib.Path = pathlib.Path("/DATA/AppData/cascade/internal_token")) -> bool:
+    token = os.environ.get("CASCADE_INTERNAL_TOKEN") or (token_file.read_text(encoding="utf-8").strip() if token_file.is_file() else "")
     if not token:
         return False
     body = json.dumps({"workspace_id": slug.lower(), "title": f"[{name}] Lead"}).encode("utf-8")
@@ -69,7 +69,7 @@ def build_kickoff_prompt(project_name: str, project_dir: pathlib.Path, kb_projec
     return (
         f"✅ Đã khởi tạo xong không gian dự án **{project_name}** (Kanboard Project `#{kb_project_id}`).\n\n"
         f"### 🧭 Hướng dẫn 2 bước bắt đầu (Không cần chạy lệnh):\n"
-        f"1. Mở trực tiếp khung chat **`[{project_name}] Lead`** ngay trên **OmniChat (`:8098`)** hoặc trên **Antigravity IDE** bấm **New Chat / Open Folder** chọn `{project_dir}`\n"
+        f"1. Mở trực tiếp khung chat **`[{project_name}] Lead`** ngay trên **Cascade (`:8098`)** hoặc trên **Antigravity IDE** bấm **New Chat / Open Folder** chọn `{project_dir}`\n"
         f"2. Bấm nút **Copy** ở góc phải khung dưới đây, dán vào khung chat mới đó và gửi:\n\n"
         f"```text\n"
         f"Chào đội ngũ! Hãy khởi động dự án {project_name} (Kanboard Project #{kb_project_id}) theo tệp AGENTS.md trong thư mục này và tệp luật gốc /mnt/disk1/Workspace/shared/templates/DEV_TEAM_RULES.md.\n"
@@ -129,7 +129,7 @@ def scaffold_project(
     )
     from shared.tools.project_loader.cli_bridge import ensure_cli_bridge
     ensure_cli_bridge(proj_dir, plugins=["agy-fast", "mcp-stitch"])
-    ensure_omnichat_lead(slug, name)
+    ensure_cascade_lead(slug, name)
     prompt = build_kickoff_prompt(name, proj_dir, kb_pid, summary)
     return {"slug": slug.lower(), "project_dir": str(proj_dir), "kanboard_project_id": kb_pid, "kickoff_prompt": prompt}
 

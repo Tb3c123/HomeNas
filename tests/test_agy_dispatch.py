@@ -8,13 +8,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from shared.tools.cli_dispatch import (
-    DEPTH_ENV_VAR,
-    discover_projects,
-    dispatch_async,
-    dispatch_batch,
-    dispatch_call,
-)
+from shared.tools.cli_dispatch import DEPTH_ENV_VAR, cascade_bridge, discover_projects, dispatch_async, dispatch_batch, dispatch_call
 from shared.tools.run_state import read_artifact
 
 
@@ -49,6 +43,9 @@ def _seed_workspace(ws: pathlib.Path) -> None:
 
 
 class AgyDispatchTests(unittest.TestCase):
+    def setUp(self) -> None:
+        patch.object(cascade_bridge, "should_use_cascade", return_value=False).start()
+        self.addCleanup(patch.stopall)
     def test_discover_projects_and_cross_project_call_offloads_to_run_state(self) -> None:
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             ws = pathlib.Path(tmp)

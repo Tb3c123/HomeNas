@@ -1,0 +1,6 @@
+services:
+  ai-cli-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ai-cli-web:local

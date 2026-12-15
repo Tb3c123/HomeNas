@@ -4,6 +4,7 @@ import pathlib
 import tempfile
 import unittest
 from typing import Any
+from unittest.mock import patch
 
 from shared.tools.guardrails.pre_tool_guard import audit_repository
 from shared.tools.kanboard_client.rpc_client import KanboardClient
@@ -36,12 +37,13 @@ class ProjectScaffoldTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             tpath = pathlib.Path(tmp)
             kb = FakeScaffoldKanboardClient()
-            res = scaffold_project(
-                name="MyShop App",
-                summary="Web bán hàng cá nhân",
-                workspace_root=tpath,
-                kb_client=kb,
-            )
+            with patch("shared.tools.project_loader.scaffold.ensure_cascade_lead", return_value=False):
+                res = scaffold_project(
+                    name="MyShop App",
+                    summary="Web bán hàng cá nhân",
+                    workspace_root=tpath,
+                    kb_client=kb,
+                )
             proj_dir = pathlib.Path(res["project_dir"])
             self.assertEqual(proj_dir.name, "MyShop-App")
             self.assertEqual(res["kanboard_project_id"], 2)
@@ -54,7 +56,7 @@ class ProjectScaffoldTests(unittest.TestCase):
             self.assertEqual(manifest["max_lines_per_file"], 150)
 
             self.assertIn("Hướng dẫn 2 bước bắt đầu", res["kickoff_prompt"])
-            self.assertIn("OmniChat (`:8098`)", res["kickoff_prompt"])
+            self.assertIn("Cascade (`:8098`)", res["kickoff_prompt"])
             self.assertIn("Kanboard Project #2", res["kickoff_prompt"])
             self.assertIn("Web bán hàng cá nhân", res["kickoff_prompt"])
             agents_txt = (proj_dir / "AGENTS.md").read_text(encoding="utf-8")
@@ -70,15 +72,20 @@ class ProjectScaffoldTests(unittest.TestCase):
             self.assertNotIn("/Workspace/HomeNas/", yaml_txt)
             self.assertEqual(audit_repository(proj_dir), [])
 
-    def test_ensure_omnichat_lead_is_non_fatal_when_missing_or_unreachable(self) -> None:
-        from shared.tools.project_loader.scaffold import ensure_omnichat_lead
+    def test_ensure_cascade_lead_is_non_fatal_when_missing_or_unreachable(self) -> None:
+        import os
+        from unittest.mock import patch
 
-        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+        from shared.tools.project_loader.scaffold import ensure_cascade_lead
+
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp, patch.dict(os.environ):
+            os.environ.pop("CASCADE_INTERNAL_TOKEN", None)
             missing = pathlib.Path(tmp) / "no_token"
-            self.assertFalse(ensure_omnichat_lead("demo", "Demo", token_file=missing))
+            self.assertFalse(ensure_cascade_lead("demo", "Demo", token_file=missing))
             tok = pathlib.Path(tmp) / "tok"
             tok.write_text("secret-tok", encoding="utf-8")
-            self.assertIsInstance(ensure_omnichat_lead("demo", "Demo", token_file=tok), bool)
+            with patch("urllib.request.urlopen", side_effect=OSError("unreachable")):
+                self.assertFalse(ensure_cascade_lead("demo", "Demo", token_file=tok))
 
     def test_bootstrap_workspace_shared_symlinks_and_legacy_child_migration(self) -> None:
         from shared.tools.project_loader.bootstrap_workspace import (

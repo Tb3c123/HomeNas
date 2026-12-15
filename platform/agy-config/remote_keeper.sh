@@ -1,47 +1,25 @@
 #!/usr/bin/env bash
-# Zero-Privilege Flag-File Keeper for Antigravity CLI Remote Control (home-nas)
-# Runs inside antigravity-cli container (e.g. inside tmux). Only executes ONE fixed command.
-
+# Wrapper for 5-layer remote_watchdog.py (prevents duplicate pkill loop conflicts)
 set -u
 
+WATCHDOG="/mnt/disk1/Workspace/HomeNas/platform/agy-config/remote_watchdog.py"
 STATE_DIR="/mnt/disk1/Workspace/HomeNas/.state"
 FLAG_FILE="${STATE_DIR}/reconnect_remote.flag"
-STATUS_FILE="${STATE_DIR}/remote_status.txt"
-SESSION_NAME="home-nas"
 
 mkdir -p "${STATE_DIR}"
 
-start_remote_control() {
-  local reason="$1"
-  local ts
-  ts="$(date '+%Y-%m-%d %H:%M:%S')"
-  pkill -f "agy remote-control" 2>/dev/null || true
-  sleep 1
-  nohup agy remote-control start --name "${SESSION_NAME}" > /tmp/agy_remote.log 2>&1 &
-  sleep 4
-  if pgrep -f "remote-control" > /dev/null 2>&1; then
-    local url
-    url="$(grep -Eo 'https://[^[:space:]]+' /tmp/agy_remote.log | tail -n 1 || true)"
-    echo "[${ts}] ONLINE (${reason}) name=${SESSION_NAME} ${url}" > "${STATUS_FILE}"
-  else
-    local err
-    err="$(tail -n 2 /tmp/agy_remote.log 2>/dev/null | tr '\n' ' ')"
-    echo "[${ts}] FAILED (${reason}): ${err}" > "${STATUS_FILE}"
-  fi
-}
+if [ "${1:-}" = "--reconnect" ]; then
+  date +%s > "${FLAG_FILE}"
+  echo "[remote_keeper] Queued ${FLAG_FILE} for remote_watchdog.py (<= 3s)."
+  exit 0
+fi
 
-echo "[remote_keeper] Watching ${FLAG_FILE} & keeping '${SESSION_NAME}' alive..."
-tick=0
-while true; do
-  if [ -f "${FLAG_FILE}" ]; then
-    rm -f "${FLAG_FILE}"
-    start_remote_control "telegram-/reconnect"
-    tick=0
-  elif [ $((tick % 12)) -eq 0 ]; then
-    if ! pgrep -f "remote-control" > /dev/null 2>&1; then
-      start_remote_control "auto-recovery"
-    fi
+for p in /proc/[0-9]*/cmdline; do
+  [ -r "$p" ] || continue
+  if tr '\0' ' ' < "$p" 2>/dev/null | grep -q "remote_watchdog.py"; then
+    echo "[remote_keeper] remote_watchdog.py is already active; delegating supervision."
+    exit 0
   fi
-  tick=$((tick + 1))
-  sleep 5
 done
+
+exec env PYTHONDONTWRITEBYTECODE=1 python3 "${WATCHDOG}"

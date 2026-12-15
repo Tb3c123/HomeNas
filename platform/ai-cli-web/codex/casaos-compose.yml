@@ -1,0 +1,56 @@
+name: codex-cli
+
+services:
+  codex-cli:
+    image: ai-cli-web:local
+    container_name: codex-cli
+    restart: unless-stopped
+    ports:
+      - target: 7682
+        published: "7682"
+        protocol: tcp
+    working_dir: /mnt/disk1/Workspace
+    environment:
+      - TTYD_PORT=7682
+      - PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Terminal/icon.png
+    volumes:
+      - type: bind
+        source: /mnt/disk1/Workspace
+        target: /mnt/disk1/Workspace
+      - type: bind
+        source: /DATA/AppData/codex-cli
+        target: /root/.codex
+      - type: bind
+        source: /DATA/AppData/claude-cli
+        target: /root/.claude
+      - type: bind
+        source: /DATA/AppData/claude-cli/claude.json
+        target: /root/.claude.json
+      - type: bind
+        source: /DATA/AppData/antigravity-cli/gemini
+        target: /root/.gemini
+      - type: bind
+        source: /DATA/AppData/antigravity-cli/local-bin
+        target: /root/.local/bin
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  author: HomeNas
+  category: Developer
+  description:
+    en_us: OpenAI Codex CLI Web Terminal
+  hostname: ""
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Terminal/icon.png
+  index: /
+  is_uncontrolled: false
+  main: codex-cli
+  port_map: "7682"
+  scheme: http
+  store_app_id: codex-cli
+  title:
+    en_us: Codex CLI
+    custom: Codex CLI

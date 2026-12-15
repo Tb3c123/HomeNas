@@ -7,12 +7,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from shared.tools.cli_dispatch import (
-    adapters,
-    conversations,
-    omnichat_bridge,
-    task_guard,
-)
+from shared.tools.cli_dispatch import adapters, cascade_bridge, conversations, task_guard
 from shared.tools.cli_dispatch.plugins import temporary_plugins
 from shared.tools.cli_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
 from shared.tools.run_state.store import DEFAULT_RUNS_DIR, append_step, save_artifact
@@ -50,9 +45,13 @@ def _run_once(
     goal = task_guard.read_project_goal(proj_dir)
     ctx = adapters.build_review_context(proj_dir) if (stage == "review" and backend == "codex") else ""
     effective_prompt = (f"🎯 Goal: {goal}\n\n" if goal else "") + prompt.strip() + (f"\n\n{ctx}" if ctx else "")
-    if omnichat_bridge.should_use_omnichat(backend):
-        status, raw_out, summary = omnichat_bridge.dispatch_via_omnichat(backend, role, effective_prompt, model, proj_dir, cid=cid, timeout=timeout)
-    else:
+    status = "FALLBACK"
+    if cascade_bridge.should_use_cascade(backend):
+        status, raw_out, summary = cascade_bridge.dispatch_via_cascade(
+            backend, role, effective_prompt, model, proj_dir,
+            workspace_id=proj["id"], cid=cid, timeout=timeout,
+        )
+    if status == "FALLBACK":
         is_new_proj = backend == "agy" and not cid and not new_session and conversations.needs_new_project(proj, agy_bin=bin_path, state_base=state_base)
         before_ids = {c["id"] for c in conversations.list_conversations(agy_bin=bin_path)} if (backend == "agy" and not cid) else set()
         cmd = adapters.build_backend_cmd(backend, bin_path, proj["name"], role, task_id, effective_prompt, model, effort, tier, cid, new_project=is_new_proj)
@@ -73,7 +72,7 @@ def _run_once(
             cid = conversations.record_new_conversation(state_base, role, before_ids, agy_bin=bin_path)
     art = save_artifact(task_id, f"{backend}-{role}-{int(time.time())}", raw_out, base_dir=state_base)
     append_step(task_id, step=depth + 1, action=f"dispatch:{backend}:{proj['id']}:{role}", status=status.lower(), ref=art["ref"], note=summary, base_dir=state_base)
-    icon = {"DONE": "✅", "RATE_LIMITED": "⏳", "TIMEOUT": "⏱️"}.get(status, "❌")
+    icon = {"DONE": "✅", "BUSY": "⏳", "RATE_LIMITED": "⏳", "TIMEOUT": "⏱️"}.get(status, "❌")
     return {"status": status, "backend": backend, "project": proj["id"], "role": role, "conversation_id": cid, "summary": summary, "ref": art["ref"], "receipt": f"[{icon} {status} | {proj['id']}:{role} | {task_id}] {summary} (ref: {art['ref']})"}
 
 def dispatch_call(

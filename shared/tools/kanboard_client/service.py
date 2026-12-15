@@ -112,11 +112,18 @@ class KanboardService:
             return f"QUEUED_OFFLINE createTask: {title}"
 
     def move_task(
-        self, task_id: int, column_id: int | None = None, swimlane_id: int = 1, column: str | None = None
+        self, task_id: int, column_id: int | None = None, swimlane_id: int | None = None, column: str | None = None
     ) -> str:
         col_by_name, _, _, _ = self._board_maps()
         resolved_col = column_id or (col_by_name.get(column) if column else None) or 1
-        params = {"project_id": self.project_id, "task_id": task_id, "column_id": resolved_col, "position": 1, "swimlane_id": swimlane_id}
+        resolved_lane = swimlane_id
+        if resolved_lane is None:
+            try:
+                task = self.client.call("getTask", {"task_id": task_id})
+                resolved_lane = int(task["swimlane_id"]) if isinstance(task, dict) and task.get("swimlane_id") else 1
+            except (KanboardRPCError, TypeError, ValueError):
+                resolved_lane = 1
+        params = {"project_id": self.project_id, "task_id": task_id, "column_id": resolved_col, "position": 1, "swimlane_id": resolved_lane}
         try:
             self.client.call("moveTaskPosition", params)
             return f"MOVED #{task_id} -> col:{column or resolved_col}"

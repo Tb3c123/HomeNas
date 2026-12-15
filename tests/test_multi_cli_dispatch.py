@@ -84,7 +84,7 @@ class MultiCliDispatchTests(unittest.TestCase):
         follow = build_backend_cmd("agy", "agy", "OmniChat", "lead", "t2", "Hi", new_project=False)
         self.assertIn("--project", follow)
 
-    def test_omnichat_http_bridge_for_claude_and_codex(self) -> None:
+    def test_cascade_http_bridge_for_claude_and_codex(self) -> None:
         import http.server
         import json
         import os
@@ -116,7 +116,7 @@ class MultiCliDispatchTests(unittest.TestCase):
                 pdir.mkdir(parents=True)
                 (pdir / "project.yaml").write_text('project:\n  id: omnichat\n  name: "OmniChat"\n', encoding="utf-8")
                 url = f"http://127.0.0.1:{srv.server_address[1]}/internal/dispatch"
-                with patch.dict(os.environ, {"OMNICHAT_INTERNAL_URL": url, "OMNICHAT_INTERNAL_TOKEN": "sec-123", "OMNICHAT_THREAD_ID": "th-9"}):
+                with patch.dict(os.environ, {"CASCADE_INTERNAL_URL": url, "CASCADE_INTERNAL_TOKEN": "sec-123", "CASCADE_THREAD_ID": "th-9"}):
                     res = dispatch_call("omnichat", "dev-backend", "Build API", workspace_root=ws, backend="claude")
                 self.assertEqual(res["status"], "DONE")
                 self.assertIn("SubAgentCard OK", res["summary"])

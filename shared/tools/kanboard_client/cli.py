@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_move.add_argument("task_id", type=int)
     p_move.add_argument("--col-id", type=int, default=None)
     p_move.add_argument("--col", default=None)
+    p_move.add_argument("--swimlane-id", type=int, default=None)
 
     p_comment = sub.add_parser("comment")
     p_comment.add_argument("task_id", type=int)
@@ -59,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
     elif args.cmd == "move":
-        print(svc.move_task(args.task_id, column_id=args.col_id, column=args.col))
+        print(svc.move_task(args.task_id, column_id=args.col_id, swimlane_id=args.swimlane_id, column=args.col))
     elif args.cmd == "comment":
         print(svc.comment_task(args.task_id, args.text, author=args.author))
     elif args.cmd == "digest":

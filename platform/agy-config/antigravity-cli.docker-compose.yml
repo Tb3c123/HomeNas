@@ -1,0 +1,53 @@
+name: antigravity-cli
+
+services:
+  antigravity-cli:
+    image: antigravity-cli:local
+    container_name: antigravity-cli
+    restart: unless-stopped
+    ports:
+      - target: 7681
+        published: "7681"
+        protocol: tcp
+    working_dir: /mnt/disk1/Workspace
+    entrypoint:
+      - /mnt/disk1/Workspace/HomeNas/platform/agy-config/entrypoint-remote.sh
+    environment:
+      - OPENAI_API_KEY=sk-xxxxxx
+      - AGY_REMOTE_NAME=home-nas
+      - TTYD_PORT=7681
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Terminal/icon.png
+    volumes:
+      - type: bind
+        source: /mnt/disk1/Workspace
+        target: /mnt/disk1/Workspace
+      - type: bind
+        source: /DATA/AppData/antigravity-cli/gemini
+        target: /root/.gemini
+      - type: bind
+        source: /DATA/AppData/antigravity-cli/local-bin
+        target: /root/.local/bin
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  author: HomeNas
+  category: Developer
+  description:
+    en_us: Antigravity CLI Web Terminal & Remote Control
+  hostname: ""
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Terminal/icon.png
+  index: /
+  is_uncontrolled: false
+  main: antigravity-cli
+  port_map: "7681"
+  scheme: http
+  store_app_id: antigravity-cli
+  title:
+    en_us: Antigravity CLI
+    custom: Antigravity CLI

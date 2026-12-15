@@ -10,3 +10,4 @@
 - **Low-Wear Storage:** Minimize SSD writes (use `/tmp` RAM for caches & daily thermal buffer; single flush at 23:55). Respect HDD `standby`.
 - **Media Preferences:** Sub-First (Vietnamese subtitle matched to release group is mandatory). Movies: 2K/4K best-value quality/size (no rigid GB cap), fallback 1080p. TVShows: 1080p clean (`WEB-DL`/`BluRay`), no `TVRip`/`HDTV`, all seasons on 1 disk. Sequential download (`MAX_ACTIVE_DOWNLOADS=1`).
 - **Project-Wide Line Cap:** Every file in any project MUST be `<= 150 lines` (except auto-generated lockfiles).
+- [2026-12-02] [2026-12-02] Auto-pull origin/main: Khi được báo có commit mới trên origin/main của HomeNas, director tự thực hiện git pull/merge --ff-only (stash/pop nếu cần) mà không cần hỏi Action Plan chờ PO duyệt.
