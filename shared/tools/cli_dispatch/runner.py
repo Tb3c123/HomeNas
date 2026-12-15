@@ -7,7 +7,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from shared.tools.cli_dispatch import adapters, conversations, omnichat_bridge
+from shared.tools.cli_dispatch import (
+    adapters,
+    conversations,
+    omnichat_bridge,
+    task_guard,
+)
 from shared.tools.cli_dispatch.plugins import temporary_plugins
 from shared.tools.cli_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
 from shared.tools.run_state.store import DEFAULT_RUNS_DIR, append_step, save_artifact
@@ -17,28 +22,19 @@ MAX_HOP_DEPTH = 2
 DEFAULT_TIMEOUT_SEC = 180
 DEFAULT_MAX_WORKERS = 2
 
-
 def _current_depth(env: dict[str, str] | None = None) -> int:
     try:
         return int((env if env is not None else os.environ).get(DEPTH_ENV_VAR, "0"))
     except ValueError:
         return 0
-
-
 def _summarize_output(raw: str, max_lines: int = 3) -> str:
     lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
     return " | ".join(lines[:max_lines])[:240] if lines else "(no output)"
-
-
 def _is_rate_limited(stdout: str, stderr: str) -> bool:
     return any(k in f"{stdout}\n{stderr}".lower() for k in ("429", "rate limit", "resource_exhausted"))
-
-
 def _blocked_reply(project: str, role: str) -> dict[str, Any]:
     msg = f"Max hop depth ({MAX_HOP_DEPTH}) reached; refusing recursive dispatch."
     return {"status": "BLOCKED", "project": project, "role": role, "summary": msg, "ref": None, "receipt": f"[❌ BLOCKED | {project}:{role}] {msg}"}
-
-
 def _run_once(
     backend: str, bin_path: str, proj: dict[str, Any], proj_dir: pathlib.Path, state_base: pathlib.Path,
     role: str, task_id: str, prompt: str, model: str | None, effort: str | None, tier: str,
@@ -51,8 +47,9 @@ def _run_once(
         cid = conversation_id
     if busy:
         return busy
+    goal = task_guard.read_project_goal(proj_dir)
     ctx = adapters.build_review_context(proj_dir) if (stage == "review" and backend == "codex") else ""
-    effective_prompt = f"{prompt.strip()}\n\n{ctx}" if ctx else prompt
+    effective_prompt = (f"🎯 Goal: {goal}\n\n" if goal else "") + prompt.strip() + (f"\n\n{ctx}" if ctx else "")
     if omnichat_bridge.should_use_omnichat(backend):
         status, raw_out, summary = omnichat_bridge.dispatch_via_omnichat(backend, role, effective_prompt, model, proj_dir, cid=cid, timeout=timeout)
     else:
@@ -79,7 +76,6 @@ def _run_once(
     icon = {"DONE": "✅", "RATE_LIMITED": "⏳", "TIMEOUT": "⏱️"}.get(status, "❌")
     return {"status": status, "backend": backend, "project": proj["id"], "role": role, "conversation_id": cid, "summary": summary, "ref": art["ref"], "receipt": f"[{icon} {status} | {proj['id']}:{role} | {task_id}] {summary} (ref: {art['ref']})"}
 
-
 def dispatch_call(
     project: str, role: str, prompt: str, task_id: str = "adhoc", model: str | None = None,
     effort: str | None = None, tier: str = "light", timeout: int = DEFAULT_TIMEOUT_SEC,
@@ -93,13 +89,19 @@ def dispatch_call(
     proj = resolve_project(project, workspace_root=workspace_root)
     proj_dir = pathlib.Path(proj["dir"])
     state_base = runs_dir or (proj_dir / DEFAULT_RUNS_DIR)
-    last_res: dict[str, Any] = {}
-    for b_name, b_path in adapters.resolve_backend_candidates(backend, agy_bin=agy_bin, backend_bins=backend_bins, stage=stage):
-        last_res = _run_once(b_name, b_path, proj, proj_dir, state_base, role, task_id, prompt, model, effort, tier, timeout, depth, conversation_id, new_session, stage=stage)
-        if last_res["status"] != "RATE_LIMITED":
-            return last_res
-    return last_res
-
+    budget = task_guard.check_and_consume_budget(state_base)
+    if not budget["allowed"]:
+        msg = f"Daily budget cap reached ({budget['count']}/{budget['limit']})."
+        return {"status": "PAUSED", "project": proj["id"], "role": role, "summary": msg, "ref": None, "receipt": f"[⛔ PAUSED | {proj['id']}:{role}] {msg}"}
+    with task_guard.task_checkout(state_base, task_id, role) as lock_err:
+        if lock_err:
+            return {"status": "BUSY", "project": proj["id"], "role": role, "summary": lock_err, "ref": None, "receipt": f"[⏳ BUSY | {proj['id']}:{role}] {lock_err}"}
+        last_res: dict[str, Any] = {}
+        for b_name, b_path in adapters.resolve_backend_candidates(backend, agy_bin=agy_bin, backend_bins=backend_bins, stage=stage):
+            last_res = _run_once(b_name, b_path, proj, proj_dir, state_base, role, task_id, prompt, model, effort, tier, timeout, depth, conversation_id, new_session, stage=stage)
+            if last_res["status"] != "RATE_LIMITED":
+                return last_res
+        return last_res
 
 def dispatch_batch(
     jobs: list[dict[str, Any]], max_workers: int = DEFAULT_MAX_WORKERS,
@@ -118,7 +120,6 @@ def dispatch_batch(
         )
     with ThreadPoolExecutor(max_workers=capped) as pool:
         return list(pool.map(_run_one, jobs))
-
 
 def dispatch_async(
     project: str, role: str, prompt: str, task_id: str = "async", model: str | None = None,
