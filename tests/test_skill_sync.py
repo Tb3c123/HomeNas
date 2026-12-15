@@ -44,6 +44,23 @@ class SkillSyncTests(unittest.TestCase):
             self.assertEqual(by_name["bad-skill"]["status"], "BLOCKED")
             self.assertIn("ok", (sdir / "bad-skill" / "SKILL.md").read_text(encoding="utf-8"))
 
+    def test_fetcher_auto_records_source_in_sources_json(self) -> None:
+        from shared.tools.skill_curator.fetcher import fetch_and_stage_skill
+
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            root = pathlib.Path(tmp)
+            dept = root / "dev_skills"
+            dept.mkdir()
+            (dept / "SOURCES.json").write_text('{"skills": {}}\n', encoding="utf-8")
+            res = fetch_and_stage_skill(
+                "dev_skills", "new-ext", skills_root=root,
+                raw_url="https://raw.githubusercontent.com/ex/repo/main/SKILL.md",
+                http_getter=lambda _: "---\nname: new-ext\ndescription: ok\n---\nbody\n",
+            )
+            self.assertTrue(res["staged"])
+            saved = json.loads((dept / "SOURCES.json").read_text(encoding="utf-8"))["skills"]
+            self.assertEqual(saved["new-ext"]["url"], "https://raw.githubusercontent.com/ex/repo/main/SKILL.md")
+
 
 if __name__ == "__main__":
     unittest.main()

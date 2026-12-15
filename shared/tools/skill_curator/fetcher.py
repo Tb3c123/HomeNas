@@ -1,5 +1,6 @@
 """Direct-Fetch Skill Downloader & 2-Step Security Auditor (Synced with HomeNas Manager :8090)."""
 
+import json
 import pathlib
 import re
 import urllib.request
@@ -107,4 +108,16 @@ def fetch_and_stage_skill(
     if eval_issues:
         dest.unlink(missing_ok=True)
         return {"staged": False, "skill": skill_name, "issues": eval_issues, "warnings": warnings, "lines": line_count}
+    record_skill_source(dest.parents[1], skill_name, url)
     return {"staged": True, "skill": skill_name, "path": str(dest), "lines": line_count, "warnings": warnings}
+
+
+def record_skill_source(skills_dir: pathlib.Path, skill_name: str, url: str, mode: str = "verbatim") -> None:
+    manifest_path = skills_dir / "SOURCES.json"
+    if not manifest_path.is_file():
+        return
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    skills = data.setdefault("skills", {})
+    if skill_name not in skills:
+        skills[skill_name] = {"mode": mode, "url": url}
+        manifest_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

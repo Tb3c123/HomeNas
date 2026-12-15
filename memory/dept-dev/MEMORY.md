@@ -11,3 +11,4 @@
 - [2026-11-23] Chuẩn đóng gói CasaOS Native App (cấm Legacy App): luôn tách 2 file docker-compose.yml (build) + casaos-compose.yml (0 build:, đủ x-casaos:) và đăng ký qua casaos_apply.py / Host Keeper.
 - [2026-12-02] Sau khi push thay doi len origin/main tu phien dev-refactor (VM ngoai), LUON xuat kem 1 Prompt copy 1 cham thong bao [HomeNas] Main chay git pull cap nhat tren NAS.
 - [2026-12-08] Dong huong dan 'Dan vao khung [...]:' PHAI nam BEN NGOAI phia tren khoi code block de bam nut Copy chi copy dung noi dung prompt.
+- [2026-12-15] Mọi skill tải từ GitHub/nguồn ngoài bắt buộc ghi nhận vào shared/dev_skills/SOURCES.json (qua fetcher.py hoặc thủ công) để sync.py --dry-run theo dõi outdated.

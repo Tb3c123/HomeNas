@@ -15,6 +15,8 @@ jobs:
           python-version: "3.12"
       - name: Check CLI Contracts & ToS Docs TTL (30d)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m shared.tools.cli_dispatch.freshness --check-ttl
+      - name: Check Upstream Skills Freshness (SOURCES.json)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m shared.tools.skill_curator.sync --dry-run
       - name: Probe Official Docs URLs
         run: |
           for url in "https://antigravity.google/docs" "https://docs.anthropic.com/en/docs/claude-code" "https://developers.openai.com/codex/cli"; do
