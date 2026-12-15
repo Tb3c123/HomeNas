@@ -62,7 +62,7 @@ def build_prompt(project_name: str, role: str, task_id: str, prompt: str, resume
     tag = f" *(Task #{task_id})*" if real_task else ""
     head = f"📩 **Tin nhắn điều phối**{tag}" if resumed else f"📩 **Yêu cầu cho `{role}` ({project_name})**{tag}\nTuân thủ `AGENTS.md`."
     kb_note = f" Cập nhật cột & comment <= 5 dòng lên Kanboard #{task_id} trước khi báo DONE." if real_task else ""
-    foot = f"_Trả lời ngắn gọn bằng Markdown xuống dòng rõ ràng (Trạng thái, Tệp, Kiểm tra, Bước tiếp); dừng nếu tool lỗi 2 lần.{kb_note}_"
+    foot = f"_Caveman Worker Mode: trả lời điện tín `STATUS | FILES | CHECK | NOTES`, bỏ lời chào/từ nối, giữ nguyên code/path/lỗi; dừng nếu tool lỗi 2 lần.{kb_note}_"
     return f"{head}\n\n{prompt.strip()}\n\n---\n{foot}"
 
 

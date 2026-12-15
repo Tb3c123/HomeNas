@@ -26,6 +26,9 @@ class CliBridgeTests(unittest.TestCase):
             self.assertTrue((pdir / ".agent" / "skills").is_symlink())
             self.assertTrue((pdir / ".claude" / "commands").is_symlink())
             self.assertEqual(json.loads((pdir / ".mcp.json").read_text(encoding="utf-8")), {"mcpServers": {}})
+            settings = json.loads((pdir / ".claude" / "settings.json").read_text(encoding="utf-8"))
+            self.assertIn("permissions", settings)
+            self.assertTrue((pdir / ".claude" / "agents" / "core-coder.md").is_file())
             self.assertIn('sandbox_mode = "workspace-write"', (pdir / ".codex" / "config.toml").read_text(encoding="utf-8"))
 
     def test_syncs_declared_mcp_plugins_from_manifest(self) -> None:

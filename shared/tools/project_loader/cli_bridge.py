@@ -48,7 +48,6 @@ def _ensure_symlink(link_path: pathlib.Path, target: str) -> None:
         return
     link_path.symlink_to(target)
 
-
 def _sync_local_skills(proj_dir: pathlib.Path, agents_skills_dir: pathlib.Path) -> list[str]:
     agents_skills_dir.mkdir(parents=True, exist_ok=True)
     local_skills = proj_dir / "skills"
@@ -64,7 +63,6 @@ def _sync_local_skills(proj_dir: pathlib.Path, agents_skills_dir: pathlib.Path) 
         linked.append(skill_dir.name)
     return linked
 
-
 def _build_mcp_servers(plugins: list[str], target_cli: str = "claude") -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for p in plugins:
@@ -76,7 +74,6 @@ def _build_mcp_servers(plugins: list[str], target_cli: str = "claude") -> dict[s
         else:
             out[p] = {"command": spec["command"], "args": spec.get("args", []), **({"env": dict(spec["env"])} if spec.get("env") else {})}
     return out
-
 
 def _render_codex_toml(mcp_servers: dict[str, dict[str, Any]]) -> str:
     lines = ['sandbox_mode = "workspace-write"', 'approval_policy = "on-failure"', ""]
@@ -90,7 +87,6 @@ def _render_codex_toml(mcp_servers: dict[str, dict[str, Any]]) -> str:
             lines.append("env = { " + ", ".join(f'{k} = "{v}"' for k, v in cfg["env"].items()) + " }")
         lines.append("")
     return "\n".join(lines)
-
 
 def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) -> dict[str, Any]:
     proj_dir = proj_dir.resolve()
@@ -118,8 +114,12 @@ def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) 
         _ensure_symlink(base / cmds_name, "../.agents/workflows")
 
     guard_cmd = "python3 /mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py"
-    claude_settings = {"hooks": {"PreToolUse": [{"matcher": "Bash|Edit|Write", "hooks": [{"type": "command", "command": guard_cmd}]}]}}
+    claude_perms = {"allow": ["Bash(git status*)", "Bash(git diff*)", "Bash(python3 -m unittest*)", "Bash(python3 -m pytest*)", "Bash(ruff check*)", "Bash(PYTHONDONTWRITEBYTECODE=1*)"], "deny": ["Bash(rm -rf /*)", "Bash(git push --force*)", "Bash(git reset --hard*)"]}
+    claude_settings = {"permissions": claude_perms, "hooks": {"PreToolUse": [{"matcher": "Bash|Edit|Write", "hooks": [{"type": "command", "command": guard_cmd}]}]}}
     (proj_dir / ".claude" / "settings.json").write_text(json.dumps(claude_settings, indent=2) + "\n", encoding="utf-8")
+    agents_sub = proj_dir / ".claude" / "agents"
+    agents_sub.mkdir(parents=True, exist_ok=True)
+    (agents_sub / "core-coder.md").write_text("# Core Coder (Claude)\nĐọc `.ai/PLAN.md`, giữ mọi file `<= 150` dòng, chạy lint/test với `/tmp` cache, báo `STATUS | FILES | CHECK`.\n", encoding="utf-8")
 
     claude_mcp = _build_mcp_servers(active_plugins, target_cli="claude")
     codex_mcp = _build_mcp_servers(active_plugins, target_cli="codex")
