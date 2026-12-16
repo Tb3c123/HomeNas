@@ -9,7 +9,6 @@ import sys
 from typing import Any
 
 from shared.tools.project_loader.loader import load_project_manifest
-
 MCP_CATALOG: dict[str, dict[str, Any]] = {
     "mcp-context7": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["-y", "@upstash/context7-mcp"]},
     "mcp-github": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"]},
@@ -25,6 +24,7 @@ CORE_RULE = (
     "- Dòng 1 mỗi lượt BẮT BUỘC đứng riêng: `🎭 Role: <role> (<project>) | 🧩 Skills: <skill | none>` rồi xuống 1 dòng trống.\n"
     "- Mọi file code/docs/test/script `<= 150` dòng (chống lách `;`).\n"
     "- Lazy-Load 107 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
+    "- **Triage Gate (`.agents/workflows/triage.md`):** Dự án/tính năng mới phải chốt `.ai/ASSESS.md` (`GO`) trước `.ai/PLAN.md`; sửa lỗi phải tái hiện trước và chốt `VERIFIED|PARTIAL|FAILED`.\n"
     "- Phân công 3-CLI: `agy`=Plan/UI (`.ai/PLAN.md`), `claude`=Core Code, `codex`=Review (`git diff <= 250` dòng → `.ai/REVIEW.md`, cấm đọc full repo).\n"
     "- Luôn cập nhật cột & comment `<= 5` dòng lên Kanboard (`--author dept-dev`) khi bắt đầu, sửa đổi hoặc xong task.\n"
     "- **Memory 3-CLI (`memory_manager`):** Đọc `USER.md` + `./memory/*/MEMORY.md` (hoặc `./memory/MEMORY.md`). CẤM dùng auto-memory riêng (`~/.claude/...`); khi nhớ quy tắc mới BẮT BUỘC gọi `python3 /mnt/disk1/Workspace/shared/tools/memory_manager/cli.py add --dept <dept|slug> --fact \"...\"` và in badge `💾 Memory [...]`.\n"
@@ -94,19 +94,19 @@ def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) 
     if plugins is None and manifest_path.is_file():
         plugins = load_project_manifest(manifest_path).get("plugins", [])
     active_plugins = plugins or []
-
     for wrapper in ("CLAUDE.md", "GEMINI.md"):
         wp = proj_dir / wrapper
         if not wp.exists():
             wp.write_text("@AGENTS.md\n", encoding="utf-8")
-
     agents = proj_dir / ".agents"
     (agents / "rules").mkdir(parents=True, exist_ok=True)
     (agents / "workflows").mkdir(parents=True, exist_ok=True)
     (agents / "rules" / "core-guardrails.md").write_text(CORE_RULE, encoding="utf-8")
     (agents / "workflows" / "verify.md").write_text(VERIFY_WORKFLOW, encoding="utf-8")
+    triage_tpl = pathlib.Path(__file__).resolve().parents[2] / "templates" / "TRIAGE_WORKFLOW.md"
+    triage_txt = triage_tpl.read_text(encoding="utf-8") if triage_tpl.is_file() else "# Idea & Bug Triage Gate\n- Idea: `.ai/ASSESS.md` (`GO|NEEDS-CLARIFICATION|KILL`).\n- Bug: reproduce first, verdict `VERIFIED|PARTIAL|FAILED`.\n"
+    (agents / "workflows" / "triage.md").write_text(triage_txt, encoding="utf-8")
     linked_skills = _sync_local_skills(proj_dir, agents / "skills")
-
     for cli_dir, cmds_name in ((".agent", "workflows"), (".claude", "commands")):
         base = proj_dir / cli_dir
         _ensure_symlink(base / "rules", "../.agents/rules")

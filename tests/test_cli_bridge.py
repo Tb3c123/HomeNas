@@ -32,6 +32,8 @@ class CliBridgeTests(unittest.TestCase):
             guard_txt = (pdir / ".agents" / "rules" / "core-guardrails.md").read_text(encoding="utf-8")
             self.assertIn("🎭 Role:", guard_txt)
             self.assertIn("memory_manager", guard_txt)
+            self.assertIn("Triage Gate", guard_txt)
+            self.assertIn("GO", (pdir / ".agents" / "workflows" / "triage.md").read_text(encoding="utf-8"))
             self.assertIn('sandbox_mode = "workspace-write"', (pdir / ".codex" / "config.toml").read_text(encoding="utf-8"))
 
     def test_syncs_declared_mcp_plugins_from_manifest(self) -> None:
