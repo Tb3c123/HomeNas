@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kế hoạch làm lại trang đặt lịch</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f7,#141418);--card:light-dark(#fff,#1c1c21);--in:light-dark(#f4f4f7,#17171b);--on:light-dark(#e6e6ec,#2b2b31);--line:light-dark(#d9d9e1,#34343c);--fg:light-dark(#18181c,#ececf1);--dim:light-dark(#5b5b66,#a3a3af);--ok:light-dark(#0b7a4b,#4ade9a);--now:light-dark(#6b3fd4,#c4a5ff);--warn:light-dark(#9a5b00,#f5c25b);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--fg);font:14px/1.55 Inter,system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:16px;display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+main>*{min-width:0}
+h1{font-size:1.25rem;line-height:1.35;margin:8px 0 0;letter-spacing:-.01em}
+h2{font-size:1rem;line-height:1.4;margin:6px 0 0}
+p{margin:0}
+.dim{color:var(--dim)}
+.tag{display:inline-flex;align-items:center;gap:7px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;color:var(--ok);font:600 .75rem/1.5 var(--mono)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nums div{padding:9px 10px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.nums span{display:block;color:var(--dim);font:500 .75rem/1.4 var(--mono)}
+.nums b{font:600 1.25rem/1.4 var(--mono)}
+.seg{display:flex;gap:4px;padding:4px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.seg button{flex:1;min-width:0;padding:6px 4px;border:0;border-radius:6px;background:none;color:var(--dim);font:500 .8rem/1.4 var(--mono);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--fg)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps[hidden]{display:none}
+.steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 10px;padding:9px 11px;background:var(--in);border:1px solid var(--line);border-radius:9px}
+.steps svg{width:18px;height:18px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8}
+.steps small{grid-column:2;color:var(--dim);font-size:.82rem}
+.ok{color:var(--ok)}.now{color:var(--now)}.todo{color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">Kế hoạch kỹ thuật</span><h1>Trang đặt lịch mới chạy được sau 3 giai đoạn, khách cũ không phải làm gì</h1></header>
+<div class="nums">
+<div><span>Tệp sửa</span><b>12</b></div>
+<div><span>Cần chọn</span><b class="now">1</b></div>
+<div><span>Đã xong</span><b class="ok">3/8</b></div>
+</div>
+<p><b>Cần bạn chọn:</b> giữ lịch cũ 30 ngày hay 90 ngày. Tôi đề nghị 30 ngày vì hiếm khi có người xem lại lâu hơn.</p>
+<div class="seg" role="group" aria-label="Chọn giai đoạn"></div>
+<ol class="steps" data-name="Giai đoạn 1"><li data-s="ok">Đổi bảng màu và cỡ chữ<small>Xong, đã so với bản thiết kế</small></li><li data-s="ok">Tách biểu mẫu thành ba bước<small>Xong, khách thử mất 40 giây</small></li><li data-s="ok">Hiện giờ trống theo ngày</li></ol>
+<ol class="steps" data-name="Giai đoạn 2"><li data-s="now">Gửi tin nhắn nhắc lịch<small>Đang chờ tài khoản thử</small></li><li data-s="todo">Cho khách tự đổi giờ</li><li data-s="todo">Trang quản lý ca làm</li></ol>
+<ol class="steps" data-name="Giai đoạn 3"><li data-s="todo">Thử với 10 khách thật</li><li data-s="todo">Mở cho tất cả</li></ol>
+<details><summary class="dim">Kiểm tra trước khi mở</summary><p>Thử trên điện thoại và máy tính, nền sáng và tối, mạng chậm.</p></details>
+</main>
+<script>
+const ICON = { ok: ["Xong", '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'], now: ["Đang làm", '<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.6" stroke-linecap="round"/>'], todo: ["Chưa làm", '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>'] };
+document.querySelectorAll(".steps li").forEach((li) => { const [name, path] = ICON[li.dataset.s]; li.insertAdjacentHTML("afterbegin", '<svg class="' + li.dataset.s + '" viewBox="0 0 24 24" role="img" aria-label="' + name + '">' + path + "</svg>"); const text = document.createElement("span"); while (li.childNodes[1] && li.childNodes[1].nodeName !== "SMALL") text.append(li.childNodes[1]); li.firstChild.after(text); });
+const lists = [...document.querySelectorAll(".steps")], seg = document.querySelector(".seg");
+const show = (i) => lists.forEach((l, k) => { l.hidden = k !== i; seg.children[k].setAttribute("aria-pressed", k === i); });
+lists.forEach((l, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = l.dataset.name; b.onclick = () => show(i); seg.append(b); });
+show(Math.max(0, lists.findIndex((l) => l.querySelector("[data-s=now],[data-s=todo]"))));
+</script>
+</body>
+</html>

@@ -15,6 +15,13 @@
       "added": "2026-12-17"
     },
     {
+      "id": "stages",
+      "kind": "kế-hoạch",
+      "use_when": "Kế hoạch hoặc tiến độ chia giai đoạn. PO thích kiểu này (17/12): ưu tiên cho .ai/PLAN.html; ô số chỉ ghi số thật",
+      "file": "own/stages.html",
+      "added": "2026-12-17"
+    },
+    {
       "id": "story",
       "kind": "kể-chuyện",
       "use_when": "Giải thích nguyên nhân, sự cố, kết quả điều tra",
