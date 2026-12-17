@@ -17,7 +17,7 @@ services:
       - AGY_REMOTE_NAME=home-nas
       - TTYD_PORT=7681
     labels:
-      icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Terminal/icon.png
+      icon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/terminal.png
     volumes:
       - type: bind
         source: /mnt/disk1/Workspace
@@ -41,7 +41,7 @@ x-casaos:
   description:
     en_us: Antigravity CLI Web Terminal & Remote Control
   hostname: ""
-  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Terminal/icon.png
+  icon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/terminal.png
   index: /
   is_uncontrolled: false
   main: antigravity-cli

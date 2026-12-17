@@ -19,3 +19,7 @@ __pycache__/
 
 # 3-CLI Handoff Artifacts (PLAN.md, REVIEW.md)
 .ai/
+
+# Git credentials dùng chung cho Workspace (secret, cấm commit)
+/shared/git/
+*.bak

@@ -14,7 +14,7 @@ services:
       - TTYD_PORT=7682
       - PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     labels:
-      icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Terminal/icon.png
+      icon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/terminal.png
     volumes:
       - type: bind
         source: /mnt/disk1/Workspace
@@ -44,7 +44,7 @@ x-casaos:
   description:
     en_us: OpenAI Codex CLI Web Terminal
   hostname: ""
-  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Terminal/icon.png
+  icon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/terminal.png
   index: /
   is_uncontrolled: false
   main: codex-cli
