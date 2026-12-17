@@ -7,8 +7,8 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS_DIR = REPO_ROOT / "shared" / "dev_skills"
 
 EXPECTED_SKILLS = {
-    # 1. Process, Product & Systems Architecture (16)
-    "micro-agent-swarm", "context-driven-development", "brainstorming", "grill-me", "writing-plans",
+    # 1. Process, Product & Systems Architecture (17)
+    "micro-agent-swarm", "context-driven-development", "brainstorming", "grill-me", "writing-plans", "oss-benchmark",
     "architecture-patterns", "improve-codebase-architecture", "domain-modeling",
     "api-design-principles", "microservices-patterns", "event-sourcing-architect",
     "performance-engineer", "monorepo-architect", "docs-architect", "writing-for-agents", "viet-nhu-nguoi",
@@ -52,7 +52,7 @@ EXPECTED_SKILLS = {
 
 
 def test_dev_skills_pack_completeness_and_frontmatter():
-    assert len(EXPECTED_SKILLS) == 104
+    assert len(EXPECTED_SKILLS) == 105
     found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
     assert EXPECTED_SKILLS.issubset(found), f"Missing skills: {EXPECTED_SKILLS - found}"
 

@@ -1,8 +1,8 @@
-# Dev Team Skill Catalog (Lazy-Load Index — 104 Skills)
+# Dev Team Skill Catalog (Lazy-Load Index — 105 Skills)
 
 > Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `model: inherit` (bản gốc MIT/Apache-2.0 hoặc tinh gọn `<= 60` dòng, kiểm chuẩn `<= 1000` dòng / 64 KB), tuyển chọn 100% không trùng lặp (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`, `google-gemini/demolab`, `google/skills`).
 
-## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (18 Skills)
+## 1. Quy trình, Sản phẩm & Kiến trúc Hệ thống (19 Skills)
 | Skill (`shared/dev_skills/<name>/SKILL.md`) | Trọng tâm |
 | :--- | :--- |
 | `micro-agent-swarm` | Điều phối 11 Micro-Agents, ≤ 150 dòng/file, max 2 vòng sửa |
@@ -10,6 +10,7 @@
 | `brainstorming` | Chốt spec qua hỏi đáp từng bước & 2–3 phương án trước khi code |
 | `grill-me` | Phỏng vấn xoáy từng nhánh thiết kế để khóa sạch edge case |
 | `writing-plans` | Viết plan 3–6 bước gọn cho worker (`file + check + stop-on-2-fail`) |
+| `oss-benchmark` | So sánh 2–3 repo GitHub (Kiến trúc, License, Trade-offs) trước khi code tính năng lạ/phức tạp |
 | `architecture-patterns` | Clean / Hexagonal Architecture, DDD, Ports & Adapters |
 | `improve-codebase-architecture` | Diệt wrapper mỏng, sâu hóa module & kiểm soát ranh giới package |
 | `domain-modeling` | Ép parse-don't-validate & state machine sạch tại trust boundary |
