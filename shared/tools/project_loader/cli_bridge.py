@@ -24,8 +24,9 @@ CORE_RULE = (
     "- Dòng 1 mỗi lượt BẮT BUỘC đứng riêng: `🎭 Role: <role> (<project>) | 🧩 Skills: <skill | none>` rồi xuống 1 dòng trống.\n"
     "- Mọi file code/docs/test/script `<= 150` dòng (chống lách `;`).\n"
     "- Lazy-Load 107 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
-    "- **Triage Gate (`.agents/workflows/triage.md`):** Dự án/tính năng mới phải chốt `.ai/ASSESS.md` (`GO`) trước `.ai/PLAN.md`; sửa lỗi phải tái hiện trước và chốt `VERIFIED|PARTIAL|FAILED`.\n"
-    "- Phân công 3-CLI: `agy`=Plan/UI (`.ai/PLAN.md`), `claude`=Core Code, `codex`=Review (`git diff <= 250` dòng → `.ai/REVIEW.md`, cấm đọc full repo).\n"
+    "- **Triage Gate (`.agents/workflows/triage.md`):** Dự án/tính năng mới phải chốt `.ai/ASSESS.md` (`GO`) trước `.ai/PLAN.html`; sửa lỗi phải tái hiện trước và chốt `VERIFIED|PARTIAL|FAILED`.\n"
+    "- **HTML Artifact:** Plan/Report mặc định là HTML tự chứa tại `.ai/PLAN.html`, `.ai/REPORT.html`, `.ai/artifacts/*.html` (không Markdown). Đọc skill `html-report` trước khi viết, chạy `check.py`, rồi nhắc đường dẫn trong chat để Cascade tự mở ở tab phải.\n"
+    "- Phân công 3-CLI: `agy`=Plan/UI (`.ai/PLAN.html`), `claude`=Core Code, `codex`=Review (`git diff <= 250` dòng → `.ai/REVIEW.md`, cấm đọc full repo).\n"
     "- Luôn cập nhật cột & comment `<= 5` dòng lên Kanboard (`--author dept-dev`) khi bắt đầu, sửa đổi hoặc xong task.\n"
     "- **Memory 3-CLI (`memory_manager`):** Đọc `USER.md` + `./memory/*/MEMORY.md` (hoặc `./memory/MEMORY.md`). CẤM dùng auto-memory riêng (`~/.claude/...`); khi nhớ quy tắc mới BẮT BUỘC gọi `python3 /mnt/disk1/Workspace/shared/tools/memory_manager/cli.py add --dept <dept|slug> --fact \"...\"` và in badge `💾 Memory [...]`.\n"
     "- **Cascade-Aware:** Khi có `CASCADE_INTERNAL_URL`, ưu tiên MCP `delegate_to_cli` (hoặc `cli_dispatch`) để stream `SubAgentCard`; cấm tự spawn `agy -p` tạo conversation mồ côi.\n"
@@ -113,13 +114,13 @@ def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) 
         _ensure_symlink(base / "skills", "../.agents/skills")
         _ensure_symlink(base / cmds_name, "../.agents/workflows")
 
-    guard_cmd = "python3 /mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py"
+    guard_cmd = "[ ! -f {0} ] || python3 {0}".format("/mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py")
     claude_perms = {"allow": ["Bash(git status*)", "Bash(git diff*)", "Bash(python3 -m unittest*)", "Bash(python3 -m pytest*)", "Bash(python3 *memory_manager*)", "Bash(ruff check*)", "Bash(PYTHONDONTWRITEBYTECODE=1*)"], "deny": ["Bash(rm -rf /*)", "Bash(git push --force*)", "Bash(git reset --hard*)"]}
     claude_settings = {"permissions": claude_perms, "hooks": {"PreToolUse": [{"matcher": "Bash|Edit|Write", "hooks": [{"type": "command", "command": guard_cmd}]}]}}
     (proj_dir / ".claude" / "settings.json").write_text(json.dumps(claude_settings, indent=2) + "\n", encoding="utf-8")
     agents_sub = proj_dir / ".claude" / "agents"
     agents_sub.mkdir(parents=True, exist_ok=True)
-    (agents_sub / "core-coder.md").write_text("# Core Coder (Claude)\nDòng 1: `🎭 Role: dev-backend|dev-frontend (<project>) | 🧩 Skills: <skills|none>` + dòng trống.\nĐọc `.ai/PLAN.md`, giữ mọi file `<= 150` dòng, chạy lint/test với `/tmp` cache, báo `STATUS | FILES | CHECK`.\n", encoding="utf-8")
+    (agents_sub / "core-coder.md").write_text("# Core Coder (Claude)\nDòng 1: `🎭 Role: dev-backend|dev-frontend (<project>) | 🧩 Skills: <skills|none>` + dòng trống.\nĐọc `.ai/PLAN.html`, giữ mọi file `<= 150` dòng, chạy lint/test với `/tmp` cache, báo `STATUS | FILES | CHECK`.\n", encoding="utf-8")
 
     claude_mcp = _build_mcp_servers(active_plugins, target_cli="claude")
     codex_mcp = _build_mcp_servers(active_plugins, target_cli="codex")

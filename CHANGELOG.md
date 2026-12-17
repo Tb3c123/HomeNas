@@ -2,6 +2,10 @@
 
 Tất cả thay đổi quan trọng của dự án **HomeNas (Smart Home AI Orchestrator)** được ghi nhận tại đây theo chuẩn [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [v2.6.0] - 2026-12-17 *(Báo cáo HTML dễ đọc: skill `html-report` & thư viện mẫu)*
+- **Added:** Skill `html-report`, 3 mẫu (`decision`, `progress`, `story`), `shared/tools/html_report` (`check.py`, `library.py list|add|sync`). Mẫu mới qua kiểm tra tự động là được nhận; phong cách ngoài (Tufte CSS, Simple.css) tải về cache, không commit.
+- **Changed:** Plan/Report mặc định là HTML. `cli_bridge.py` sinh đúng quy tắc này, và hook Claude bỏ qua khi máy không có `pre_tool_guard.py`.
+
 ## [v2.5.0] - 2026-12-14 *(Unified 3-CLI Architecture: `cli_dispatch`, `cli_bridge`, ToS Freshness & `unslop`)*
 - **Added:** Đổi `agy_dispatch` → `shared/tools/cli_dispatch` (`--stage plan|code|review|ui`, Codex diff cap `<= 250` dòng), `cli_bridge.py` (`targets` từng CLI, `.agents/`, `.claude/`, `.codex/`, `.mcp.json`), `docs/14`, `docs/15`, `freshness.py` + `cli_storage_footprint` trong `doctor.py`, `.github/workflows/cli-tos-freshness.yml`, Goldfish 1–2 pass (`plan-code-review.md`) & skill #105 `unslop` (Lazy-Load, `CC-BY-4.0`).
 - **Changed:** Chuẩn hóa kho skill về `shared/dev_skills` (bỏ symlink `shared/skills/dept-dev`), thêm `3-CLI Compatibility Gate` vào `DEV_TEAM_RULES.md`.

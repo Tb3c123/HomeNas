@@ -1,4 +1,4 @@
-# Dev Team Skill Catalog (Lazy-Load Index — 105 Skills)
+# Dev Team Skill Catalog (Lazy-Load Index — 106 Skills)
 
 > Chỉ đọc đúng 1–2 `SKILL.md` cần cho tác vụ hiện tại để tiết kiệm quota. Mọi skill đều `model: inherit` (bản gốc MIT/Apache-2.0 hoặc tinh gọn `<= 60` dòng, kiểm chuẩn `<= 1000` dòng / 64 KB), tuyển chọn 100% không trùng lặp (`anthropics/skills`, `ui-ux-pro-max`, `impeccable`, `vercel-labs`, `K-Dense-AI`, `Orchestra-Research`, `rmyndharis/antigravity-skills`, `anhnx000/viet-nhu-nguoi`, `vitali87/code-graph-rag`, `VoltAgent/awesome-design-md`, `getsentry/skills`, `DietrichGebert/ponytail`, `obra/superpowers`, `mattpocock/skills`, `google-gemini/demolab`, `google/skills`).
 
@@ -25,7 +25,7 @@
 | `viet-nhu-nguoi` | Viết & biên tập tiếng Việt tự nhiên (bỏ giọng AI), `scan.py` & `check_facts.py` |
 | `humanizer` | Gỡ dấu hiệu văn phong AI cho văn bản tiếng Anh (`blader/humanizer`, đa dạng hóa) |
 
-## 2. UI/UX Sạch, Đẹp & Tương Tác Chuẩn (18 Skills)
+## 2. UI/UX Sạch, Đẹp & Tương Tác Chuẩn (19 Skills)
 | Skill | Trọng tâm |
 | :--- | :--- |
 | `ui-ux-designer` | User flow, wireframe, IA, trạng thái component cơ bản |
@@ -42,6 +42,7 @@
 | `forms-and-validation-ux` | Form đa bước, inline validation đúng lúc, không mất dữ liệu |
 | `responsive-layout-architecture` | CSS Grid/Subgrid, Container Queries, `100dvh`, 0 tràn ngang |
 | `react-composition-patterns` | Compound components, headless primitives, diệt re-render/waterfall |
+| `html-report` | Plan/Report HTML dễ đọc: chọn hình thức theo người đọc, thư viện mẫu tự mở rộng, `check.py` |
 | `data-visualization-ux` | Biểu đồ, heatmap/ma trận sạch, colorblind-safe, 0 chartjunk |
 | `interactive-canvas-svg-ui` | SVG sắc nét, Canvas 2D/WebGL 60fps, retina DPI, pan/zoom |
 | `web-performance-core-vitals` | Tối ưu LCP, INP, CLS, code-splitting & virtualized lists |

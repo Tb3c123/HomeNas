@@ -1,0 +1,25 @@
+{
+  "templates": [
+    {
+      "id": "decision",
+      "kind": "quyết-định",
+      "use_when": "Người đọc phải chọn một phương án",
+      "file": "own/decision.html",
+      "added": "2026-12-17"
+    },
+    {
+      "id": "progress",
+      "kind": "tiến-độ",
+      "use_when": "Báo cáo định kỳ: tới đâu, kẹt gì, tiếp theo là gì",
+      "file": "own/progress.html",
+      "added": "2026-12-17"
+    },
+    {
+      "id": "story",
+      "kind": "kể-chuyện",
+      "use_when": "Giải thích nguyên nhân, sự cố, kết quả điều tra",
+      "file": "own/story.html",
+      "added": "2026-12-17"
+    }
+  ]
+}

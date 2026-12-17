@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn nơi lưu ảnh cho cửa hàng</title>
+<style>
+:root { color-scheme: light dark; --paper: light-dark(#fff, #14171a); --ink: light-dark(#1d2327, #e4e7ea); --soft: light-dark(#5c666e, #9aa5ad); --rule: light-dark(#d5dade, #333a40); --pick: light-dark(#0b6b50, #63cfa9); --tint: light-dark(#e9f5f0, #17302a); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+h1 { font: 600 clamp(1.6rem, 5vw, 2.3rem)/1.2 Georgia, "Times New Roman", serif; margin: 0 0 .75rem; text-wrap: balance; }
+h2 { font: 600 1.25rem/1.3 Georgia, "Times New Roman", serif; margin: 2.5rem 0 .5rem; }
+p { margin: 0 0 1rem; max-width: 65ch; }
+.lead { font-size: 1.15rem; }
+.ask { background: var(--tint); padding: 1rem 1.25rem; border-radius: .5rem; margin: 1.5rem 0; }
+.ask p:last-child { margin: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 30rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { border-bottom: 2px solid var(--ink); }
+tbody th { font-weight: 400; color: var(--soft); }
+.pick { background: var(--tint); }
+thead .pick { color: var(--pick); }
+li { margin: .35rem 0; }
+details { border-top: 1px solid var(--rule); padding: .9rem 0; margin-top: 2.5rem; }
+@media (max-width: 34rem) { table { min-width: 0; table-layout: fixed; font-size: .82rem; } th, td { padding: .5rem .4rem; overflow-wrap: break-word; } }
+summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Nên chuyển ảnh sản phẩm sang kho đối tượng</h1>
+<p class="lead">Ổ đĩa của máy chủ sẽ đầy trong khoảng sáu tuần. Kho đối tượng rẻ hơn mua thêm ổ, và cửa hàng không phải dừng khi chuyển.</p>
+
+<div class="ask">
+<p><strong>Cần bạn quyết trước thứ Sáu:</strong> cho phép chuyển ảnh sang kho đối tượng, chi phí khoảng 180.000 đ mỗi tháng.</p>
+<p>Nếu đồng ý, việc chuyển mất hai ngày và có thể quay lại bản cũ trong một tuần.</p>
+</div>
+
+<h2>Ba cách đã xem xét</h2>
+<div class="scroll">
+<table>
+<thead><tr><th></th><th class="pick">Kho đối tượng</th><th>Mua thêm ổ</th><th>Nén ảnh cũ</th></tr></thead>
+<tbody>
+<tr><th>Chi phí năm đầu</th><td class="pick">2,2 triệu</td><td>4,5 triệu</td><td>0 đ</td></tr>
+<tr><th>Đủ dùng trong</th><td class="pick">Không giới hạn</td><td>Khoảng 2 năm</td><td>Khoảng 4 tháng</td></tr>
+<tr><th>Cửa hàng phải dừng</th><td class="pick">Không</td><td>3 giờ</td><td>Không</td></tr>
+<tr><th>Điểm yếu</th><td class="pick">Phụ thuộc nhà cung cấp</td><td>Phải lắp đặt tại chỗ</td><td>Ảnh cũ mờ hơn</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Vì sao không chọn hai cách còn lại</h2>
+<p>Mua thêm ổ giải quyết được chỗ chứa, nhưng hai năm nữa lại gặp đúng bài toán này. Nén ảnh không tốn tiền, đổi lại chỉ mua được bốn tháng.</p>
+
+<h2>Điều gì sẽ làm khuyến nghị này thay đổi</h2>
+<ul>
+<li>Lượng ảnh tải xuống vượt 500 GB mỗi tháng: phí băng thông khi đó cao hơn tiền mua ổ.</li>
+<li>Có yêu cầu giữ ảnh khách hàng trong nước: cần chọn nhà cung cấp khác.</li>
+</ul>
+
+<details>
+<summary>Cách tính chi phí</summary>
+<p>Tính trên 400 GB ảnh, tăng 25 GB mỗi tháng và 120 GB tải xuống. Giá ổ gồm hai ổ để dự phòng.</p>
+</details>
+</main>
+</body>
+</html>

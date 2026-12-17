@@ -1,0 +1,20 @@
+{
+  "sources": [
+    {
+      "id": "tufte",
+      "name": "Tufte CSS",
+      "home": "https://github.com/edwardtufte/tufte-css",
+      "css": "https://raw.githubusercontent.com/edwardtufte/tufte-css/gh-pages/tufte.css",
+      "license": "MIT",
+      "use_when": "Bài phân tích dài, nhiều chữ, giọng sách in"
+    },
+    {
+      "id": "simple",
+      "name": "Simple.css",
+      "home": "https://github.com/kevquirk/simple.css",
+      "css": "https://raw.githubusercontent.com/kevquirk/simple.css/main/simple.css",
+      "license": "MIT",
+      "use_when": "Ghi chú ngắn, cần gọn và trung tính"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiến độ ứng dụng đặt lịch, tuần 6</title>
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#f3f4f6, #101216); --panel: light-dark(#fff, #1a1d23); --fg: light-dark(#16191f, #e9ebef); --dim: light-dark(#59616e, #9ba3b0); --line: light-dark(#dfe2e7, #2c313a); --done: light-dark(#2f6fdb, #6ea2ff); --doing: light-dark(#9dbdf2, #34558f); --stop: light-dark(#b3401f, #ff9270); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: .95rem/1.5 system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; display: grid; gap: 1rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 1rem; margin: 0 0 .75rem; }
+p { margin: .35rem 0 0; }
+.dim { color: var(--dim); }
+.panel { background: var(--panel); border-radius: .6rem; padding: 1.1rem 1.25rem; }
+.bar { display: flex; gap: 3px; height: 1.1rem; margin: 1rem 0 .5rem; }
+.bar i { border-radius: 3px; background: var(--line); }
+.bar .done, .key .done { background: var(--done); }
+.bar .doing, .key .doing { background: var(--doing); }
+.key { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-variant-numeric: tabular-nums; }
+.key i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; background: var(--line); margin-right: .4rem; }
+.stuck h2 { color: var(--stop); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: .55rem 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; }
+li:first-child { border-top: 0; padding-top: 0; }
+li span:last-child { color: var(--dim); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Ứng dụng đặt lịch chậm 3 ngày, vẫn kịp ngày mở bán</h1>
+<p class="dim">Tuần 6 trên 9. Ngày mở bán là 28/03, còn 8 ngày dự phòng.</p>
+</header>
+
+<section class="panel stuck">
+<h2>Đang kẹt: cổng thanh toán chưa cấp tài khoản thử</h2>
+<p>Đã chờ 5 ngày. Nếu đến thứ Tư chưa có, phần hoàn tiền sẽ lùi sang sau ngày mở bán. <strong>Cần chị Hà gọi cho nhà cung cấp.</strong></p>
+</section>
+
+<section class="panel">
+<h2>24 việc trong kế hoạch</h2>
+<div class="bar" role="img" aria-label="15 việc xong, 4 việc đang làm, 5 việc chưa bắt đầu">
+<i class="done" style="flex: 15"></i><i class="doing" style="flex: 4"></i><i style="flex: 5"></i>
+</div>
+<div class="key"><span><i class="done"></i>15 xong</span><span><i class="doing"></i>4 đang làm</span><span><i></i>5 chưa bắt đầu</span></div>
+</section>
+
+<div class="two">
+<section class="panel">
+<h2>Xong trong tuần này</h2>
+<ul>
+<li><span>Khách đổi được giờ hẹn</span><span>thứ Ba</span></li>
+<li><span>Nhắc lịch qua tin nhắn</span><span>thứ Năm</span></li>
+<li><span>Trang quản lý ca làm</span><span>thứ Sáu</span></li>
+</ul>
+</section>
+<section class="panel">
+<h2>Tuần tới</h2>
+<ul>
+<li><span>Thử với 10 khách thật</span><span>Minh</span></li>
+<li><span>Hoàn tiền khi hủy lịch</span><span>chờ tài khoản</span></li>
+<li><span>Sửa lỗi lệch múi giờ</span><span>Lan</span></li>
+</ul>
+</section>
+</div>
+
+<section class="panel">
+<h2>Vì sao chậm 3 ngày</h2>
+<p>Tin nhắn nhắc lịch phải đổi nhà cung cấp giữa chừng vì nhà cũ không gửi được sang hai mạng di động. Phần này đã xong và không ảnh hưởng việc khác.</p>
+</section>
+</main>
+</body>
+</html>

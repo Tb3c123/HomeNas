@@ -11,7 +11,7 @@ metadata:
 Write plans clear enough for an isolated worker (`agy_dispatch`) with zero prior context to execute safely.
 
 ## Rules
-0. **Định dạng đầu ra:** Plan/Report xuất thành HTML artifact tự chứa (CSS/JS nội tuyến, light/dark, không phụ thuộc CDN) tại `.ai/PLAN.html`, `.ai/REPORT.html` hoặc `.ai/artifacts/*.html`; không dùng `.md`. Nhắc đường dẫn trong chat để Cascade mở ở tab phải (iframe `sandbox="allow-scripts"`).
+0. **Định dạng đầu ra:** Plan/Report xuất thành HTML artifact tự chứa (CSS/JS nội tuyến, light/dark, không phụ thuộc CDN) tại `.ai/PLAN.html`, `.ai/REPORT.html` hoặc `.ai/artifacts/*.html`; không dùng `.md`. Cách trình bày: theo skill `html-report`. Nhắc đường dẫn trong chat để Cascade mở ở tab phải (iframe `sandbox="allow-scripts"`).
 1. **Scoped steps (3–6 steps):** Each step targets one coherent change (`<= 150` lines/file).
 2. **Exact paths & contracts:** Name every file to create/modify, function/type signatures, and boundaries.
 3. **Test & check first:** Every step must specify the exact command that proves it passed (e.g. `pytest`, `unittest`, `ruff`, `pre_tool_guard.py`).

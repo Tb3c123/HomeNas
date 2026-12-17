@@ -17,7 +17,7 @@ EXPECTED_SKILLS = {
     "typography-and-hierarchy", "tailwind-design-system", "web-interaction-motion",
     "ui-critique-and-polish", "ux-copywriting-microcopy", "forms-and-validation-ux",
     "responsive-layout-architecture", "react-composition-patterns",
-    "data-visualization-ux", "interactive-canvas-svg-ui",
+    "data-visualization-ux", "html-report", "interactive-canvas-svg-ui",
     "web-performance-core-vitals", "accessibility-compliance-accessibility-audit",
     # 3. Scientific Research, Math & Algorithms (18)
     "deep-research", "scientific-research-synthesis", "research-ideation-methodology",
@@ -52,7 +52,7 @@ EXPECTED_SKILLS = {
 
 
 def test_dev_skills_pack_completeness_and_frontmatter():
-    assert len(EXPECTED_SKILLS) == 105
+    assert len(EXPECTED_SKILLS) == 106
     found = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
     assert EXPECTED_SKILLS.issubset(found), f"Missing skills: {EXPECTED_SKILLS - found}"
 
