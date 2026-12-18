@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Unified 3-CLI Bridge Generator (Antigravity + Claude Code + Codex CLI)."""
+"""Unified 3-CLI Bridge Generator (Antigravity + Claude Code + Codex CLI).
+
+Sinh lại tệp CLI của dự án từ kit. `--check` chỉ liệt kê tệp lệch, không ghi gì.
+"""
 
 import argparse
 import json
@@ -8,143 +11,138 @@ import pathlib
 import sys
 from typing import Any
 
-from shared.tools.project_loader.loader import load_project_manifest
-MCP_CATALOG: dict[str, dict[str, Any]] = {
-    "mcp-context7": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["-y", "@upstash/context7-mcp"]},
-    "mcp-github": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"]},
-    "mcp-sqlite-ro": {"targets": ("agy", "claude", "codex"), "command": "python3", "args": ["/mnt/disk1/Workspace/shared/tools/mcp_servers/sqlite_ro_mcp.py"]},
-    "mcp-playwright": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["@playwright/mcp@latest", "--headless"]},
-    "mcp-code-graph-rag": {"targets": ("agy", "claude", "codex"), "command": "code-graph-rag-mcp", "args": [], "env": {"SQLITE_GRAPH_PATH": "/mnt/disk1/Workspace/.cache/cgr/graph.sqlite"}},
-    "mcp-stitch": {"targets": ("agy", "claude", "codex"), "type": "http", "url": "https://stitch.googleapis.com/mcp", "headers": {"X-Goog-Api-Key": "${STITCH_API_KEY}"}},
-    "agy-fast": {"targets": ("agy",)},
-    "conductor": {"targets": ("agy",)},
-}
-CORE_RULE = (
-    "# Core Guardrails (3-CLI Shared)\n\n"
-    "- Dòng 1 mỗi lượt BẮT BUỘC đứng riêng: `🎭 Role: <role> (<project>) | 🧩 Skills: <skill | none>` rồi xuống 1 dòng trống.\n"
-    "- Mọi file code/docs/test/script `<= 150` dòng (chống lách `;`).\n"
-    "- Lazy-Load 107 skills qua `/mnt/disk1/Workspace/shared/dev_skills/CATALOG.md` (chỉ mở 1-2 skill cần dùng).\n"
-    "- **Triage Gate (`.agents/workflows/triage.md`):** Dự án/tính năng mới phải chốt `.ai/ASSESS.md` (`GO`) trước `.ai/PLAN.html`; sửa lỗi phải tái hiện trước và chốt `VERIFIED|PARTIAL|FAILED`.\n"
-    "- **HTML Artifact:** Plan/Report mặc định là HTML tự chứa tại `.ai/PLAN.html`, `.ai/REPORT.html`, `.ai/artifacts/*.html` (không Markdown). Đọc skill `html-report` trước khi viết, chạy `check.py`, rồi nhắc đường dẫn trong chat để Cascade tự mở ở tab phải.\n"
-    "- Phân công 3-CLI: `agy`=Plan/UI (`.ai/PLAN.html`), `claude`=Core Code, `codex`=Review (`git diff <= 250` dòng → `.ai/REVIEW.md`, cấm đọc full repo).\n"
-    "- Luôn cập nhật cột & comment `<= 5` dòng lên Kanboard (`--author dept-dev`) khi bắt đầu, sửa đổi hoặc xong task.\n"
-    "- **Memory 3-CLI (`memory_manager`):** Đọc `USER.md` + `./memory/*/MEMORY.md` (hoặc `./memory/MEMORY.md`). CẤM dùng auto-memory riêng (`~/.claude/...`); khi nhớ quy tắc mới BẮT BUỘC gọi `python3 /mnt/disk1/Workspace/shared/tools/memory_manager/cli.py add --dept <dept|slug> --fact \"...\"` và in badge `💾 Memory [...]`.\n"
-    "- **Cascade-Aware:** Khi có `CASCADE_INTERNAL_URL`, ưu tiên MCP `delegate_to_cli` (hoặc `cli_dispatch`) để stream `SubAgentCard`; cấm tự spawn `agy -p` tạo conversation mồ côi.\n"
-    "- Đẩy cache test/lint/build vào `/tmp` (`PYTHONDONTWRITEBYTECODE=1`, `/tmp/.ruff_cache`, `/tmp/.pytest_cache`).\n"
-    "- Tuân thủ ToS Multi-CLI: chỉ gọi binary chính chủ (`agy`, `claude`, `codex`), không proxy/extract OAuth token.\n"
+_REPO_ROOT = str(pathlib.Path(__file__).resolve().parents[3])
+if _REPO_ROOT not in sys.path:  # gọi thẳng script (vd từ Cascade) mà không cần PYTHONPATH
+    sys.path.insert(0, _REPO_ROOT)
+
+from shared.tools.project_loader.cli_templates import (  # noqa: E402
+    CORE_RULE, MCP_CATALOG, SHARED, VERIFY_WORKFLOW, _build_mcp_servers, _render_codex_toml,
 )
-VERIFY_WORKFLOW = (
-    "# Verify Project\n\n"
-    "1. `PYTHONDONTWRITEBYTECODE=1 python3 /mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py --audit-repo .`\n"
-    "2. `ruff check --cache-dir /tmp/.ruff_cache .`\n"
-    "3. `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p \"test_*.py\"`\n"
+from shared.tools.project_loader.loader import load_project_manifest  # noqa: E402
+
+__all__ = ["CORE_RULE", "MCP_CATALOG", "VERIFY_WORKFLOW", "ensure_cli_bridge", "sync_workspace"]
+CORE_CODER = (
+    "# Core Coder (Claude)\nDòng 1: `🎭 Role: dev-backend|dev-frontend (<project>) | 🧩 Skills: <skills|none>` + dòng trống.\n"
+    "Đọc `.ai/PLAN.html`, giữ mọi file `<= 150` dòng, chạy lint/test với `/tmp` cache, báo `STATUS | FILES | CHECK`.\n"
 )
+
+
+def _link_ok(link_path: pathlib.Path, target: str) -> bool:
+    """Đã đúng: liên kết trỏ đúng đích, hoặc là thư mục/tệp thật (không ghi đè)."""
+    if link_path.is_symlink():
+        return os.readlink(link_path) == target
+    return link_path.exists()
+
+
 def _ensure_symlink(link_path: pathlib.Path, target: str) -> None:
     link_path.parent.mkdir(parents=True, exist_ok=True)
-    if link_path.is_symlink():
-        if os.readlink(link_path) == target:
-            return
-        link_path.unlink()
-    elif link_path.exists():
+    if _link_ok(link_path, target):
         return
+    if link_path.is_symlink():
+        link_path.unlink()
     link_path.symlink_to(target)
 
-def _sync_local_skills(proj_dir: pathlib.Path, agents_skills_dir: pathlib.Path) -> list[str]:
-    agents_skills_dir.mkdir(parents=True, exist_ok=True)
+
+def _local_skill_links(proj_dir: pathlib.Path, agents_skills_dir: pathlib.Path) -> dict[pathlib.Path, str]:
     local_skills = proj_dir / "skills"
-    linked: list[str] = []
     if not local_skills.is_dir():
-        return linked
+        return {}
+    links: dict[pathlib.Path, str] = {}
     for skill_md in sorted(local_skills.rglob("SKILL.md")):
         if skill_md.is_symlink() or "dept-dev" in skill_md.parts:
             continue
-        skill_dir = skill_md.parent
-        rel_target = pathlib.Path(os.path.relpath(skill_dir, agents_skills_dir))
-        _ensure_symlink(agents_skills_dir / skill_dir.name, str(rel_target))
-        linked.append(skill_dir.name)
-    return linked
+        links[agents_skills_dir / skill_md.parent.name] = os.path.relpath(skill_md.parent, agents_skills_dir)
+    return links
 
-def _build_mcp_servers(plugins: list[str], target_cli: str = "claude") -> dict[str, dict[str, Any]]:
-    out: dict[str, dict[str, Any]] = {}
-    for p in plugins:
-        spec = MCP_CATALOG.get(p)
-        if not spec or target_cli not in spec.get("targets", ()) or ("command" not in spec and "url" not in spec):
-            continue
-        if "url" in spec:
-            out[p] = {"type": "http", "url": spec["url"], **({"headers": dict(spec["headers"])} if spec.get("headers") else {})}
-        else:
-            out[p] = {"command": spec["command"], "args": spec.get("args", []), **({"env": dict(spec["env"])} if spec.get("env") else {})}
-    return out
 
-def _render_codex_toml(mcp_servers: dict[str, dict[str, Any]]) -> str:
-    lines = ['sandbox_mode = "workspace-write"', 'approval_policy = "on-failure"', ""]
-    for name, cfg in mcp_servers.items():
-        if "url" in cfg:
-            lines.extend([f'[mcp_servers."{name}"]', f'url = "{cfg["url"]}"', ""])
-            continue
-        args_str = ", ".join(f'"{a}"' for a in cfg.get("args", []))
-        lines.extend([f'[mcp_servers."{name}"]', f'command = "{cfg["command"]}"', f"args = [{args_str}]"])
-        if cfg.get("env"):
-            lines.append("env = { " + ", ".join(f'{k} = "{v}"' for k, v in cfg["env"].items()) + " }")
-        lines.append("")
-    return "\n".join(lines)
+def planned(proj_dir: pathlib.Path, plugins: list[str]) -> tuple[dict[pathlib.Path, str], dict[pathlib.Path, str]]:
+    """Nội dung mọi tệp và liên kết mà dự án phải có."""
+    agents = proj_dir / ".agents"
+    triage_tpl = pathlib.Path(__file__).resolve().parents[2] / "templates" / "TRIAGE_WORKFLOW.md"
+    triage_txt = triage_tpl.read_text(encoding="utf-8") if triage_tpl.is_file() else "# Idea & Bug Triage Gate\n- Idea: `.ai/ASSESS.md` (`GO|NEEDS-CLARIFICATION|KILL`).\n- Bug: reproduce first, verdict `VERIFIED|PARTIAL|FAILED`.\n"
+    guard = f"{SHARED}/tools/guardrails/pre_tool_guard.py"
+    claude_perms = {"allow": ["Bash(git status*)", "Bash(git diff*)", "Bash(python3 -m unittest*)", "Bash(python3 -m pytest*)", "Bash(python3 *memory_manager*)", "Bash(ruff check*)", "Bash(PYTHONDONTWRITEBYTECODE=1*)"], "deny": ["Bash(rm -rf /*)", "Bash(git push --force*)", "Bash(git reset --hard*)"]}
+    claude_settings = {"permissions": claude_perms, "hooks": {"PreToolUse": [{"matcher": "Bash|Edit|Write", "hooks": [{"type": "command", "command": f"[ ! -f {guard} ] || python3 {guard}"}]}]}}
+    files = {
+        agents / "rules" / "core-guardrails.md": CORE_RULE,
+        agents / "workflows" / "verify.md": VERIFY_WORKFLOW,
+        agents / "workflows" / "triage.md": triage_txt,
+        proj_dir / ".claude" / "settings.json": json.dumps(claude_settings, indent=2) + "\n",
+        proj_dir / ".claude" / "agents" / "core-coder.md": CORE_CODER,
+        proj_dir / ".mcp.json": json.dumps({"mcpServers": _build_mcp_servers(plugins, target_cli="claude")}, indent=2) + "\n",
+        proj_dir / ".codex" / "config.toml": _render_codex_toml(_build_mcp_servers(plugins, target_cli="codex")),
+    }
+    for wrapper in ("CLAUDE.md", "GEMINI.md"):  # chỉ tạo khi chưa có, không ghi đè bản riêng của dự án
+        if not (proj_dir / wrapper).exists():
+            files[proj_dir / wrapper] = "@AGENTS.md\n"
+    links = _local_skill_links(proj_dir, agents / "skills")
+    for cli_dir, cmds_name in ((".agent", "workflows"), (".claude", "commands")):
+        links[proj_dir / cli_dir / "rules"] = "../.agents/rules"
+        links[proj_dir / cli_dir / "skills"] = "../.agents/skills"
+        links[proj_dir / cli_dir / cmds_name] = "../.agents/workflows"
+    return files, links
 
-def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None) -> dict[str, Any]:
+
+def ensure_cli_bridge(proj_dir: pathlib.Path, plugins: list[str] | None = None, check: bool = False) -> dict[str, Any]:
     proj_dir = proj_dir.resolve()
     manifest_path = proj_dir / "project.yaml"
     if plugins is None and manifest_path.is_file():
         plugins = load_project_manifest(manifest_path).get("plugins", [])
-    active_plugins = plugins or []
-    for wrapper in ("CLAUDE.md", "GEMINI.md"):
-        wp = proj_dir / wrapper
-        if not wp.exists():
-            wp.write_text("@AGENTS.md\n", encoding="utf-8")
-    agents = proj_dir / ".agents"
-    (agents / "rules").mkdir(parents=True, exist_ok=True)
-    (agents / "workflows").mkdir(parents=True, exist_ok=True)
-    (agents / "rules" / "core-guardrails.md").write_text(CORE_RULE, encoding="utf-8")
-    (agents / "workflows" / "verify.md").write_text(VERIFY_WORKFLOW, encoding="utf-8")
-    triage_tpl = pathlib.Path(__file__).resolve().parents[2] / "templates" / "TRIAGE_WORKFLOW.md"
-    triage_txt = triage_tpl.read_text(encoding="utf-8") if triage_tpl.is_file() else "# Idea & Bug Triage Gate\n- Idea: `.ai/ASSESS.md` (`GO|NEEDS-CLARIFICATION|KILL`).\n- Bug: reproduce first, verdict `VERIFIED|PARTIAL|FAILED`.\n"
-    (agents / "workflows" / "triage.md").write_text(triage_txt, encoding="utf-8")
-    linked_skills = _sync_local_skills(proj_dir, agents / "skills")
-    for cli_dir, cmds_name in ((".agent", "workflows"), (".claude", "commands")):
-        base = proj_dir / cli_dir
-        _ensure_symlink(base / "rules", "../.agents/rules")
-        _ensure_symlink(base / "skills", "../.agents/skills")
-        _ensure_symlink(base / cmds_name, "../.agents/workflows")
-
-    guard_cmd = "[ ! -f {0} ] || python3 {0}".format("/mnt/disk1/Workspace/shared/tools/guardrails/pre_tool_guard.py")
-    claude_perms = {"allow": ["Bash(git status*)", "Bash(git diff*)", "Bash(python3 -m unittest*)", "Bash(python3 -m pytest*)", "Bash(python3 *memory_manager*)", "Bash(ruff check*)", "Bash(PYTHONDONTWRITEBYTECODE=1*)"], "deny": ["Bash(rm -rf /*)", "Bash(git push --force*)", "Bash(git reset --hard*)"]}
-    claude_settings = {"permissions": claude_perms, "hooks": {"PreToolUse": [{"matcher": "Bash|Edit|Write", "hooks": [{"type": "command", "command": guard_cmd}]}]}}
-    (proj_dir / ".claude" / "settings.json").write_text(json.dumps(claude_settings, indent=2) + "\n", encoding="utf-8")
-    agents_sub = proj_dir / ".claude" / "agents"
-    agents_sub.mkdir(parents=True, exist_ok=True)
-    (agents_sub / "core-coder.md").write_text("# Core Coder (Claude)\nDòng 1: `🎭 Role: dev-backend|dev-frontend (<project>) | 🧩 Skills: <skills|none>` + dòng trống.\nĐọc `.ai/PLAN.html`, giữ mọi file `<= 150` dòng, chạy lint/test với `/tmp` cache, báo `STATUS | FILES | CHECK`.\n", encoding="utf-8")
-
-    claude_mcp = _build_mcp_servers(active_plugins, target_cli="claude")
-    codex_mcp = _build_mcp_servers(active_plugins, target_cli="codex")
-    (proj_dir / ".mcp.json").write_text(json.dumps({"mcpServers": claude_mcp}, indent=2) + "\n", encoding="utf-8")
-    codex_dir = proj_dir / ".codex"
-    codex_dir.mkdir(parents=True, exist_ok=True)
-    (codex_dir / "config.toml").write_text(_render_codex_toml(codex_mcp), encoding="utf-8")
-
+    plugins = plugins or []
+    files, links = planned(proj_dir, plugins)
+    changed = [p for p, body in files.items() if not p.is_file() or p.read_text(encoding="utf-8") != body]
+    changed += [p for p, target in links.items() if not _link_ok(p, target)]
     gi = proj_dir / ".gitignore"
     gi_text = gi.read_text(encoding="utf-8") if gi.is_file() else ""
     if ".ai/" not in gi_text.splitlines():
+        changed.append(gi)
+    report = {"project_dir": str(proj_dir), "changed": sorted(str(p.relative_to(proj_dir)) for p in changed)}
+    if check:
+        return report
+    for path, body in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+    (proj_dir / ".agents" / "skills").mkdir(parents=True, exist_ok=True)
+    for path, target in links.items():
+        _ensure_symlink(path, target)
+    if gi in changed:
         gi.write_text((gi_text.rstrip() + "\n.ai/\n").lstrip("\n"), encoding="utf-8")
-    return {"project_dir": str(proj_dir), "linked_skills": linked_skills, "mcp_servers": sorted(claude_mcp), "codex_mcp": sorted(codex_mcp)}
-def sync_workspace(workspace_root: pathlib.Path) -> list[dict[str, Any]]:
+    skills_dir = proj_dir / ".agents" / "skills"
+    return {**report, "linked_skills": sorted(p.name for p in links if p.parent == skills_dir),
+            "mcp_servers": sorted(_build_mcp_servers(plugins, "claude")), "codex_mcp": sorted(_build_mcp_servers(plugins, "codex"))}
+
+
+def project_dirs(workspace_root: pathlib.Path) -> list[pathlib.Path]:
+    """Mọi dự án: mã Cascade ở cascade/app trước, rồi các thư mục có project.yaml; bỏ liên kết trùng."""
     if not workspace_root.is_dir():
         return []
-    return [ensure_cli_bridge(e) for e in sorted(workspace_root.iterdir()) if e.is_dir() and (e / "project.yaml").is_file()]
+    seen: set[pathlib.Path] = set()
+    out: list[pathlib.Path] = []
+    for entry in [workspace_root / "cascade" / "app", *sorted(workspace_root.iterdir())]:
+        if not entry.is_dir() or not (entry / "project.yaml").is_file() or entry.resolve() in seen:
+            continue
+        seen.add(entry.resolve())
+        out.append(entry)
+    return out
+
+
+def sync_workspace(workspace_root: pathlib.Path, check: bool = False) -> list[dict[str, Any]]:
+    return [ensure_cli_bridge(p, check=check) for p in project_dirs(workspace_root)]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cli-bridge", description="Sync 3-CLI bridge (.agents, .claude, .codex, .mcp.json)")
     parser.add_argument("--project-dir", default=".")
     parser.add_argument("--sync-all")
+    parser.add_argument("--check", action="store_true", help="chỉ liệt kê tệp lệch, không ghi")
     args = parser.parse_args(argv)
-    out = sync_workspace(pathlib.Path(args.sync_all)) if args.sync_all else ensure_cli_bridge(pathlib.Path(args.project_dir))
+    if args.sync_all:
+        out: Any = sync_workspace(pathlib.Path(args.sync_all), check=args.check)
+    else:
+        out = ensure_cli_bridge(pathlib.Path(args.project_dir), check=args.check)
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
+
+
 if __name__ == "__main__":
     sys.exit(main())
