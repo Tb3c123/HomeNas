@@ -6,7 +6,7 @@ Nguồn duy nhất cho cả ba CLI; `shared/tools/sync_cli_env.sh` nối tệp n
 - Workspace: `/mnt/disk1/Workspace/<dự án>`; tài nguyên chung: `/mnt/disk1/Workspace/shared`.
 - Đầu phiên đọc `AGENTS.md` của dự án (và `AGENTS.local.md` nếu có), `shared/memory/USER.md`, `memory/MEMORY.md`.
 - Dự án phần mềm theo `shared/templates/DEV_TEAM_RULES.md`. Kỹ năng: xem `shared/dev_skills/CATALOG.md`, chỉ mở 1–2 `SKILL.md` cần dùng.
-- Trả lời bằng tiếng Việt. Plan và report là HTML trong `.ai/` (kỹ năng `html-report`).
+- Trả lời bằng tiếng Việt. Plan và report là HTML trong `.ai/` (kỹ năng `html-report`); xong việc có sửa mã, phát hành, điều tra hoặc sự cố thì viết `.ai/REPORT-<việc>.html` trước khi trả lời.
 
 ## Kiểm tra dịch vụ trên NAS
 CLI chạy trong container, nên `localhost` không phải là NAS. Đừng tự dò cổng, mật khẩu hay đọc `.env`: `homenas-watchdog` đã có sẵn địa chỉ và đăng nhập của các dịch vụ. Các lệnh chỉ đọc sau chạy được ngay, không cần hỏi:
