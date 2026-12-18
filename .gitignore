@@ -22,4 +22,7 @@ __pycache__/
 
 # Git credentials dùng chung cho Workspace (secret, cấm commit)
 /shared/git/
+
+# Cấu hình máy riêng (tên máy, ổ đĩa), mẫu ở HOST.example.md
+/shared/memory/HOST.md
 *.bak
