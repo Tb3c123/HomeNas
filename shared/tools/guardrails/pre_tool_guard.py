@@ -21,7 +21,8 @@ CODE_EXTS = {".py", ".sh", ".js", ".ts", ".jsx", ".tsx", ".css", ".go", ".rs", "
 FLAT_SPLIT_SKIP_DIRS = {"tests", "test", "__tests__", "migrations", "scripts"}
 BAD_SPLIT_RE = re.compile(r"_(part\d+|extra|misc|helpers\d+|utils\d+)$", re.IGNORECASE)
 EXEMPT_NAMES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "uv.lock", "poetry.lock", "requirements.txt"}
-SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", "data", "node_modules", ".state", "logs"}
+# .ai: plan, report và log sinh ra khi làm việc; .cache: bản build tạm. Cả hai không phải mã nguồn.
+SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".cache", ".ai", "data", "node_modules", ".state", "logs"}
 PROTECTED_CONTAINERS = ("adguard-home", "portainer", "casaos", "kanboard", "homenas-watchdog", "antigravity-cli")
 FORBIDDEN_PATTERNS = [
     (r"git\s+push\s+.*(-f|--force)", "Blocked: git push --force requires PO approval."),

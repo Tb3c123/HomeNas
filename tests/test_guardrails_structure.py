@@ -45,6 +45,16 @@ class StructuralGuardrailsTests(unittest.TestCase):
             src_errs = [e for e in audit_repository(root) if "tests" in e]
             self.assertEqual(src_errs, [])
 
+    def test_audit_skips_generated_dirs_but_not_source(self) -> None:
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            root = pathlib.Path(tmp)
+            for name in (".ai", ".cache", "src"):
+                (root / name).mkdir()
+                (root / name / "long.txt").write_text("x\n" * 151, encoding="utf-8")
+            errs = audit_repository(root)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("src/long.txt", errs[0])
+
     def test_hook_stdin_blocks_bad_split_filename(self) -> None:
         payload = json.dumps({"TargetFile": "/tmp/app/orders_helpers2.py", "CodeContent": "x = 1\n"})
         proc = subprocess.run(
