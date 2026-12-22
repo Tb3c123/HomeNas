@@ -24,8 +24,11 @@ EXEMPT_NAMES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "uv.lock", "
 # .ai: plan, report và log sinh ra khi làm việc; .cache: bản build tạm. Cả hai không phải mã nguồn.
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".cache", ".ai", "data", "node_modules", ".state", "logs"}
 PROTECTED_CONTAINERS = ("adguard-home", "portainer", "casaos", "kanboard", "homenas-watchdog", "antigravity-cli")
+# Dấu ngăn lệnh nằm trong ngoặc kép, ngoặc đơn hoặc $(...) không kết thúc lệnh git push.
+QUOTED_RE = re.compile(r""""[^"\n]*"|'[^'\n]*'|\$\([^()\n]*\)""")
+FORCE_PUSH = r"""git\s+push\b(?:[^;|&\n]|(?<=>)&|&(?=>))*[ \t"'](?:--force|-[a-zA-Z]*f[a-zA-Z]*\b(?!-))"""
 FORBIDDEN_PATTERNS = [
-    (r"git\s+push\s+.*(-f|--force)", "Blocked: git push --force requires PO approval."),
+    (FORCE_PUSH, "Blocked: git push --force requires PO approval."),
     (r"git\s+reset\s+--hard", "Blocked: git reset --hard requires PO approval."),
     (r"rm\s+-rf\s+(/|/mnt|/DATA)\b", "Blocked: destructive rm -rf on root/mount paths."),
     (r"docker\s+system\s+prune", "Blocked: docker system prune requires PO approval."),
@@ -42,8 +45,9 @@ def _is_extended_markdown(path: pathlib.Path) -> bool:
 
 def check_command_safety(command_str: str) -> list[str]:
     errors: list[str] = []
+    masked = QUOTED_RE.sub(lambda m: re.sub(r"[;|&]", "_", m[0]), command_str.replace("\\\n", " "))
     for pattern, msg in FORBIDDEN_PATTERNS:
-        if re.search(pattern, command_str):
+        if re.search(pattern, masked if pattern is FORCE_PUSH else command_str):
             errors.append(msg)
     for container in PROTECTED_CONTAINERS:
         pattern = rf"docker\s+(stop|kill|rm|pause)\b.*\b{re.escape(container)}\b"
