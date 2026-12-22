@@ -27,7 +27,9 @@ PROTECTED_CONTAINERS = ("adguard-home", "portainer", "casaos", "kanboard", "home
 # Dấu ngăn lệnh nằm trong ngoặc kép, ngoặc đơn hoặc $(...) không kết thúc lệnh git push.
 QUOTED_RE = re.compile(r""""[^"\n]*"|'[^'\n]*'|\$\([^()\n]*\)""")
 FORCE_PUSH = r"""git\s+push\b(?:[^;|&\n]|(?<=>)&|&(?=>))*[ \t"'](?:--force|-[a-zA-Z]*f[a-zA-Z]*\b(?!-))"""
+ROOT_RM = r"""(?<![\w-])rm(?=[^;|&\n]*\s(?:-[a-zA-Z]*[rR]|--recursive))[^;|&\n]*\s["']?/+["']?\*?["']?(?=$|[\s;|&)`])"""
 FORBIDDEN_PATTERNS = [
+    (ROOT_RM, "Blocked: recursive rm on the filesystem root."),  # mọi thứ tự cờ, đích là "/", "//" hoặc "/*"
     (FORCE_PUSH, "Blocked: git push --force requires PO approval."),
     (r"git\s+reset\s+--hard", "Blocked: git reset --hard requires PO approval."),
     (r"rm\s+-rf\s+(/|/mnt|/DATA)\b", "Blocked: destructive rm -rf on root/mount paths."),
