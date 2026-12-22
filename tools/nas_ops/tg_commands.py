@@ -71,9 +71,7 @@ class TelegramCommandHandler:
             return "🔄 Đã gửi yêu cầu khởi động lại `agy remote-control start --name home-nas`. Chờ 5–10 giây..."
         if cmd == "/digest":
             try:
-                from shared.tools.memory_manager.compactor import (
-                    read_recent_learning_toasts,
-                )
+                from shared.tools.memory_manager.archive_store import read_recent_learning_toasts
 
                 feed = read_recent_learning_toasts(self.state_dir / "learning_feed.jsonl", limit=3)
                 learn_block = ("\n\n🧠 Bài học mới ghi nhớ:\n" + "\n".join(feed)) if feed else ""

@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import pathlib
+import sqlite3
 import sys
 import time
 from typing import Any
@@ -102,7 +103,7 @@ class NasWatchdogCycle:
             try:
                 if src.exists():
                     backup_kanboard_sqlite(src, dst)
-            except Exception as exc:  # noqa: BLE001 - báo lỗi backup qua Telegram
+            except (OSError, sqlite3.Error, RuntimeError) as exc:
                 self.reporter.send_telegram(f"❌ [NAS BACKUP FAIL] Kanboard SQLite backup error: {exc}")
             self._last_backup_day = day
         if now.tm_wday == 6 and now.tm_hour == 20 and now.tm_min < 10 and self._last_weekly_label != week:

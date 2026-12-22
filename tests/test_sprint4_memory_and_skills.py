@@ -6,11 +6,11 @@ import unittest
 
 from shared.tools.kanboard_client.digest_state import DigestStateStore
 from shared.tools.kanboard_client.service import KanboardService
+from shared.tools.memory_manager.archive_store import read_recent_learning_toasts
 from shared.tools.memory_manager.compactor import (
     append_memory_fact,
     patch_memory_fact,
     propose_skill_update,
-    read_recent_learning_toasts,
     remove_memory_fact,
 )
 from shared.tools.skill_curator.fetcher import (
