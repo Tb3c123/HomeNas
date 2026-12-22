@@ -119,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.daemon:
         import threading
+
         from tools.nas_ops.tg_commands import TelegramCommandHandler
 
         cycle = NasWatchdogCycle()

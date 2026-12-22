@@ -6,7 +6,11 @@ import tempfile
 import time
 import unittest
 
-from shared.tools.project_loader.cli_footprint import prune, prunable_paths, stale_entries
+from shared.tools.project_loader.cli_footprint import (
+    prunable_paths,
+    prune,
+    stale_entries,
+)
 
 
 def _touch(path: pathlib.Path, age_days: float, size: int = 1024) -> None:

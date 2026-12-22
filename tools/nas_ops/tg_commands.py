@@ -6,7 +6,8 @@ import pathlib
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from shared.tools.kanboard_client.service import KanboardService
 from tools.nas_ops.sensors import collect_snapshot
@@ -70,7 +71,9 @@ class TelegramCommandHandler:
             return "🔄 Đã gửi yêu cầu khởi động lại `agy remote-control start --name home-nas`. Chờ 5–10 giây..."
         if cmd == "/digest":
             try:
-                from shared.tools.memory_manager.compactor import read_recent_learning_toasts
+                from shared.tools.memory_manager.compactor import (
+                    read_recent_learning_toasts,
+                )
 
                 feed = read_recent_learning_toasts(self.state_dir / "learning_feed.jsonl", limit=3)
                 learn_block = ("\n\n🧠 Bài học mới ghi nhớ:\n" + "\n".join(feed)) if feed else ""

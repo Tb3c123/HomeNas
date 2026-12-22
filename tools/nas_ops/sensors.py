@@ -77,7 +77,7 @@ def parse_smartctl_output(returncode: int, stdout: str) -> dict[str, Any]:
         if isinstance(temp, (int, float)):
             return {"status": "active", "temp_c": float(temp)}
     except json.JSONDecodeError:
-        if re.search(r"Device is in (?:STANDBY|SLEEP)", stdout, re.I):
+        if re.search(r"Device is in (?:STANDBY|SLEEP)", stdout, re.IGNORECASE):
             return {"status": "standby", "temp_c": None}
     match = re.search(r"(?:194|190)\s+Temperature_Celsius\s+\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+(\d+)", stdout)
     if not match:

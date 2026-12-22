@@ -15,10 +15,10 @@ _REPO_ROOT = str(pathlib.Path(__file__).resolve().parents[3])
 if _REPO_ROOT not in sys.path:  # gọi thẳng script (vd từ Cascade) mà không cần PYTHONPATH
     sys.path.insert(0, _REPO_ROOT)
 
-from shared.tools.project_loader.cli_templates import (  # noqa: E402
+from shared.tools.project_loader.cli_templates import (
     CORE_RULE, MCP_CATALOG, SHARED, VERIFY_WORKFLOW, _build_mcp_servers, _render_codex_toml,
 )
-from shared.tools.project_loader.loader import load_project_manifest  # noqa: E402
+from shared.tools.project_loader.loader import load_project_manifest
 
 __all__ = ["CORE_RULE", "MCP_CATALOG", "VERIFY_WORKFLOW", "ensure_cli_bridge", "sync_workspace"]
 CORE_CODER = (

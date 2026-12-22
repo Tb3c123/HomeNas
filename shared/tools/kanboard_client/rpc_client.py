@@ -33,7 +33,7 @@ class KanboardClient:
         self._req_id = 0
 
     def _auth_header(self) -> str:
-        raw = f"{self.user}:{self.token}".encode("utf-8")
+        raw = f"{self.user}:{self.token}".encode()
         return "Basic " + base64.b64encode(raw).decode("ascii")
 
     def call(self, method: str, params: dict[str, Any] | None = None) -> Any:
@@ -60,7 +60,7 @@ class KanboardClient:
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise KanboardRPCError(f"Kanboard unreachable ({exc})") from exc
 
-        if "error" in body and body["error"]:
+        if body.get("error"):
             raise KanboardRPCError(f"RPC error: {body['error']}")
         return body.get("result")
 

@@ -4,7 +4,7 @@ import json
 import os
 import urllib.error
 import urllib.request
-from typing import Callable
+from collections.abc import Callable
 
 HARD_PROTECTED = {
     "adguard-home",

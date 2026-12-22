@@ -8,7 +8,8 @@ import shutil
 import subprocess
 import urllib.parse
 import urllib.request
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from tools.media_ops.disk_balancer import select_target_disk
 from tools.media_ops.media_watcher import is_thermal_paused

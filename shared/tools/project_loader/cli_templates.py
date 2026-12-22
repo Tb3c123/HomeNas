@@ -15,7 +15,7 @@ SHARED = _shared_dir()
 MCP_CATALOG: dict[str, dict[str, Any]] = {
     "mcp-context7": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["-y", "@upstash/context7-mcp"]},
     "mcp-github": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"]},
-    f"mcp-sqlite-ro": {"targets": ("agy", "claude", "codex"), "command": "python3", "args": [f"{SHARED}/tools/mcp_servers/sqlite_ro_mcp.py"]},
+    "mcp-sqlite-ro": {"targets": ("agy", "claude", "codex"), "command": "python3", "args": [f"{SHARED}/tools/mcp_servers/sqlite_ro_mcp.py"]},
     "mcp-playwright": {"targets": ("agy", "claude", "codex"), "command": "npx", "args": ["@playwright/mcp@latest", "--headless"]},
     "mcp-code-graph-rag": {"targets": ("agy", "claude", "codex"), "command": "code-graph-rag-mcp", "args": [], "env": {"SQLITE_GRAPH_PATH": f"{SHARED.rsplit('/', 1)[0]}/.cache/cgr/graph.sqlite"}},
     "mcp-stitch": {"targets": ("agy", "claude", "codex"), "type": "http", "url": "https://stitch.googleapis.com/mcp", "headers": {"X-Goog-Api-Key": "${STITCH_API_KEY}"}},

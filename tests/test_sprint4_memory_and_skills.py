@@ -13,7 +13,10 @@ from shared.tools.memory_manager.compactor import (
     read_recent_learning_toasts,
     remove_memory_fact,
 )
-from shared.tools.skill_curator.fetcher import audit_skill_content, fetch_and_stage_skill
+from shared.tools.skill_curator.fetcher import (
+    audit_skill_content,
+    fetch_and_stage_skill,
+)
 from tests.test_sprint1_platform import FakeKanboardClient
 
 

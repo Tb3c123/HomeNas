@@ -18,9 +18,8 @@ def backup_kanboard_sqlite(
     dest_db = backup_dir / f"kanboard-{ts}.sqlite"
 
     src_uri = f"file:{source_db}?mode=ro&immutable=1"
-    with sqlite3.connect(src_uri, uri=True) as src_conn:
-        with sqlite3.connect(str(dest_db)) as dst_conn:
-            src_conn.backup(dst_conn)
+    with sqlite3.connect(src_uri, uri=True) as src_conn, sqlite3.connect(str(dest_db)) as dst_conn:
+        src_conn.backup(dst_conn)
 
     if not dest_db.exists() or dest_db.stat().st_size == 0:
         raise RuntimeError("Kanboard backup produced empty file!")

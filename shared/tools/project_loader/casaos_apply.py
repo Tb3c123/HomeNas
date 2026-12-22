@@ -8,7 +8,8 @@ import re
 import subprocess
 import sys
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 DEFAULT_STATE_DIR = pathlib.Path("/mnt/disk1/Workspace/HomeNas/.state")
 DEFAULT_WORKSPACE_ROOT = pathlib.Path("/mnt/disk1/Workspace")

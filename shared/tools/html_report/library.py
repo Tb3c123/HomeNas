@@ -14,7 +14,7 @@ import urllib.request
 from collections.abc import Callable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
-from shared.tools.html_report.check import check, structure  # noqa: E402
+from shared.tools.html_report.check import check, structure
 
 LIB = pathlib.Path(__file__).resolve().parents[2] / "templates" / "html_report"
 CACHE = pathlib.Path(os.environ.get("HTML_REPORT_CACHE") or "/mnt/disk1/Workspace/.cache/html_report")
@@ -72,9 +72,9 @@ def _get(url: str) -> str:
 
 def clean_css(css: str) -> str:
     """Bỏ chú thích, font và mọi thứ tải từ mạng; chặn CSS thoát khỏi thẻ <style>."""
-    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    css = re.sub(r"@import[^;]*;|@font-face\s*\{[^}]*\}", "", css, flags=re.I)
-    css = re.sub(r"[\w-]+\s*:[^;{}]*url\(\s*['\"]?(?!data:|#)[^;{}]*;?", "", css, flags=re.I)
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    css = re.sub(r"@import[^;]*;|@font-face\s*\{[^}]*\}", "", css, flags=re.IGNORECASE)
+    css = re.sub(r"[\w-]+\s*:[^;{}]*url\(\s*['\"]?(?!data:|#)[^;{}]*;?", "", css, flags=re.IGNORECASE)
     return css.replace("<", "").strip()
 
 

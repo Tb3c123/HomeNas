@@ -9,9 +9,9 @@ from html.parser import HTMLParser
 MAX_BYTES, MAX_LINES = 200_000, 1500  # Cascade cắt tệp ở 256 KB / 1500 dòng
 FETCHING = {"script": "src", "link": "href", "img": "src", "iframe": "src", "source": "src", "video": "src", "audio": "src", "image": "href", "use": "href"}
 BLOCKED_JS = re.compile(r"\b(localStorage|sessionStorage|indexedDB|XMLHttpRequest|WebSocket|EventSource|sendBeacon|fetch\s*\(|document\.cookie|import\s*\()")
-CSS_FETCH = re.compile(r"@import|url\(\s*['\"]?(?!data:|#)", re.I)
+CSS_FETCH = re.compile(r"@import|url\(\s*['\"]?(?!data:|#)", re.IGNORECASE)
 PRIVATE = {
-    "địa chỉ email": re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", re.I),
+    "địa chỉ email": re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", re.IGNORECASE),
     "địa chỉ IP": re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"),
     "đường dẫn của máy": re.compile(r"/(?:mnt|DATA|home|root|Users)/\w"),
     "khóa bí mật": re.compile(r"\b(?:sk-|ghp_|github_pat_|AIza|AKIA)[\w-]{10,}"),

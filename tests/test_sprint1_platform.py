@@ -10,10 +10,10 @@ from shared.tools.guardrails.pre_tool_guard import (
     check_command_safety,
     check_file_compliance,
 )
-from shared.tools.kanboard_client.service import KanboardService
 from shared.tools.kanboard_client.digest_state import DigestStateStore
 from shared.tools.kanboard_client.formatter import IDLE_MESSAGE, format_inline_receipt
 from shared.tools.kanboard_client.rpc_client import KanboardClient, KanboardRPCError
+from shared.tools.kanboard_client.service import KanboardService
 
 
 class FakeKanboardClient(KanboardClient):

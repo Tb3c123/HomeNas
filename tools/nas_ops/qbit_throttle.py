@@ -6,7 +6,8 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 ALT_DL_LIMIT_BPS = 2621440  # 2.56 MB/s (2560 KiB/s)
 ALT_UL_LIMIT_BPS = 524288   # 512 KB/s

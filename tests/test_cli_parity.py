@@ -29,7 +29,7 @@ class CliParityTests(unittest.TestCase):
             src = root / "ws/shared/templates/GLOBAL_CLI_INSTRUCTIONS.md"
             shutil.copy(SHARED / "templates" / src.name, src)
             env = {"PATH": os.environ["PATH"], "HOME": tmp, "CASCADE_WORKSPACE_ROOT": str(root / "ws")}
-            run = lambda: subprocess.run(["bash", str(SHARED / "tools/sync_cli_env.sh")], env=env, capture_output=True, text=True, check=False)  # noqa: E731
+            run = lambda: subprocess.run(["bash", str(SHARED / "tools/sync_cli_env.sh")], env=env, capture_output=True, text=True, check=False)
             for _ in range(2):
                 self.assertEqual(run().returncode, 0)
             links = [root / p for p in (".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/GEMINI.md")]

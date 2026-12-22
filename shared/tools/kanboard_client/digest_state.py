@@ -38,8 +38,7 @@ class DigestStateStore:
             mod_ts = int(task.get("date_modification") or task.get("date_creation") or 0)
             if mod_ts > last_ts:
                 unread.append(task)
-                if mod_ts > max_ts:
-                    max_ts = mod_ts
+                max_ts = max(max_ts, mod_ts)
         if update_ts and max_ts > last_ts:
             self.set_last_ts(project_id, max_ts)
         return unread

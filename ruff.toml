@@ -1,0 +1,3 @@
+# Dự án dùng dòng dài do trần 150 dòng/file
+line-length = 150
+cache-dir = "/tmp/.ruff_cache"

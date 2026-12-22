@@ -9,7 +9,10 @@ import unittest
 
 from shared.tools.kanboard_client.digest_state import DigestStateStore
 from shared.tools.kanboard_client.service import KanboardService
-from shared.tools.project_loader.loader import load_project_manifest, verify_tool_permission
+from shared.tools.project_loader.loader import (
+    load_project_manifest,
+    verify_tool_permission,
+)
 from tests.test_sprint1_platform import FakeKanboardClient
 from tools.media_ops.disk_balancer import ensure_mirror_structure, select_target_disk
 from tools.media_ops.media_watcher import SequentialMediaWatcher

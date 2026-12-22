@@ -16,7 +16,7 @@ GRACE_SEC = 60
 FREEZE_SEC = 600
 TOS_RE = re.compile(
     r"429|rate.?limit|quota|unauth|401|403|not authenticated|please login|token.*expired",
-    re.I,
+    re.IGNORECASE,
 )
 CONN_ALIVE_RE = re.compile(
     r"Connection status: Connected|streamGenerateContent|SEND_USER_CASCADE_MESSAGE_LATENCY"

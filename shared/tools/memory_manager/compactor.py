@@ -8,7 +8,7 @@ from shared.tools.kanboard_client.service import KanboardService
 from shared.tools.memory_manager.archive_store import (
     DEFAULT_ARCHIVE,
     DEFAULT_FEED,
-    read_recent_learning_toasts,
+    read_recent_learning_toasts,  # noqa: F401 (re-export)
     record_archive,
     record_learning_toast,
 )

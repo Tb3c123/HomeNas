@@ -1,7 +1,8 @@
 """0-Token 24/7 Live Media Monitor (qBittorrent + Bazarr Read-Only Poller & Daily Digest)."""
 
 import http.cookiejar, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 from tools.media_ops.media_watcher import is_thermal_paused
 from tools.nas_ops.policy import DEFAULT_THERMAL_FLAG
 
