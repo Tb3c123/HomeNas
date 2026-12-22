@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Mapping
 from typing import Any
@@ -37,6 +38,31 @@ def resolve_cascade_endpoint(
 
 def should_use_cascade(backend: str, env: Mapping[str, str] | None = None) -> bool:
     return backend in ("agy", "claude", "codex") and resolve_cascade_endpoint(env) is not None
+
+
+def current_session(
+    backend: str, role: str, workspace_id: str, env: Mapping[str, str] | None = None, timeout: int = 5,
+) -> dict[str, Any] | None:
+    """Phiên Cascade đang dùng cho dự án + vai trò; None = Cascade không chạy hoặc không có chat nào."""
+    if not should_use_cascade(backend, env):
+        return None
+    ep = resolve_cascade_endpoint(env)
+    if ep is None:
+        return None
+    url, token = ep
+    src = env if env is not None else os.environ
+    query = urllib.parse.urlencode({
+        "workspace_id": workspace_id, "role": role, "cli": backend, "exclude": src.get("CASCADE_THREAD_ID") or "",
+    })
+    req = urllib.request.Request(
+        f"{url.split('/internal/')[0]}/internal/sessions/current?{query}", headers={"X-Internal-Token": token},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) and data.get("found") else None
 
 
 def dispatch_via_cascade(

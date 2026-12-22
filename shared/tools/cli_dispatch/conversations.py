@@ -6,6 +6,8 @@ import re
 import subprocess
 from typing import Any
 
+from shared.tools.cli_dispatch import cascade_bridge
+
 _ROW_RE = re.compile(
     r"^([0-9a-fA-F-]{8,})\s+\S+\s+\S+\s+\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}\s+(\S+)\s+(.+)$"
 )
@@ -102,6 +104,10 @@ def resolve_conversation(
     return next((c for c in convs if c["id"] == saved_id), None) if saved_id else None
 
 
+def _busy(proj: dict[str, Any], role: str, msg: str) -> dict[str, Any]:
+    return {"status": "BUSY", "project": proj["id"], "role": role, "summary": msg, "ref": None, "receipt": f"[⏳ BUSY | {proj['id']}:{role}] {msg}"}
+
+
 def pick_conversation(
     proj: dict[str, Any], role: str, agy_bin: str, conversation_id: str | None,
     new_session: bool, state_base: pathlib.Path | None = None,
@@ -110,10 +116,15 @@ def pick_conversation(
         return None, None
     if conversation_id:
         return conversation_id, None
+    # Cascade biết chat nào đang dùng; tìm theo tiêu đề có thể trúng hội thoại cũ đã Wrap-up.
+    current = cascade_bridge.current_session("agy", role, proj["id"])
+    if current:
+        if current.get("running"):
+            return None, _busy(proj, role, f"Chat Cascade '{current.get('title')}' đang chạy.")
+        return current.get("native_id"), None
     conv = resolve_conversation(proj, role, agy_bin=agy_bin, state_base=state_base)
     if conv and conv.get("status") not in ("idle", ""):
-        msg = f"Conversation '{conv['title']}' is {conv['status']}."
-        return None, {"status": "BUSY", "project": proj["id"], "role": role, "summary": msg, "ref": None, "receipt": f"[⏳ BUSY | {proj['id']}:{role}] {msg}"}
+        return None, _busy(proj, role, f"Conversation '{conv['title']}' is {conv['status']}.")
     return (conv["id"], None) if conv else (None, None)
 
 
