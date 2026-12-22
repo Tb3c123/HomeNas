@@ -90,6 +90,6 @@ def safe_check() -> list[str]:
     """Daemon-safe wrapper: a hotplug failure must never break the thermal cycle."""
     try:
         return check()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - vòng watchdog không được chết
         print(f"[homenas-watchdog] Hotplug check error: {exc}", file=sys.stderr, flush=True)
         return []

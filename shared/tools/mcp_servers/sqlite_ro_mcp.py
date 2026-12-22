@@ -118,7 +118,7 @@ def handle_rpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
         try:
             rows = execute_ro_tool(str(params.get("name") or ""), params.get("arguments") or {})
             return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(rows)}], "isError": False}}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - lỗi tool phải trả về dạng isError cho client
             return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": f"Error: {exc}"}], "isError": True}}
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
 

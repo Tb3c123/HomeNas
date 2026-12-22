@@ -102,7 +102,7 @@ class NasWatchdogCycle:
             try:
                 if src.exists():
                     backup_kanboard_sqlite(src, dst)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - báo lỗi backup qua Telegram
                 self.reporter.send_telegram(f"❌ [NAS BACKUP FAIL] Kanboard SQLite backup error: {exc}")
             self._last_backup_day = day
         if now.tm_wday == 6 and now.tm_hour == 20 and now.tm_min < 10 and self._last_weekly_label != week:
@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
                 cycle.run_scheduled_housekeeping()
                 for msg in check_disk_hotplug():
                     cycle.reporter.send_telegram(msg)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - vòng watchdog không được chết
                 print(f"[homenas-watchdog] Cycle error: {exc}", file=sys.stderr, flush=True)
             time.sleep(180)
     snap = collect_snapshot()

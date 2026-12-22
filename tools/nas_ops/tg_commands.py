@@ -78,7 +78,7 @@ class TelegramCommandHandler:
                 feed = read_recent_learning_toasts(self.state_dir / "learning_feed.jsonl", limit=3)
                 learn_block = ("\n\n🧠 Bài học mới ghi nhớ:\n" + "\n".join(feed)) if feed else ""
                 return f"📋 Kanboard Unread Digest:\n{self.kb.unread_digest()}{learn_block}"
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - trả lỗi cho người dùng bot
                 return f"⚠️ Không đọc được Kanboard: {exc}"
         if cmd == "/help":
             lines = ["🤖 HomeNas Bot — 4 lệnh hỗ trợ:"]
@@ -141,6 +141,6 @@ class TelegramCommandHandler:
         while True:
             try:
                 self.poll_once()
-            except Exception:
+            except Exception:  # noqa: BLE001 - vòng polling không được chết
                 time.sleep(5)
             time.sleep(1)

@@ -98,12 +98,12 @@ def update_tg_status(status: str, reason: str, detail: str) -> None:
 
 
 def recycle_daemon(instance: str = INSTANCE, reason: str = "auto") -> tuple[str, str]:
-    subprocess.run(["agy", "remote-control", "stop"], capture_output=True, text=True, timeout=15)
+    subprocess.run(["agy", "remote-control", "stop"], capture_output=True, text=True, timeout=15, check=False)
     if PID_FILE.exists() and find_daemon_pid() is None:
         PID_FILE.unlink(missing_ok=True)
     res = subprocess.run(
         ["agy", "remote-control", "start", "--name", instance],
-        capture_output=True, text=True, timeout=30,
+        capture_output=True, text=True, timeout=30, check=False,
     )
     out = f"{res.stdout}\n{res.stderr}".strip()
     if TOS_RE.search(out):
@@ -131,4 +131,4 @@ def alert_kanboard_tos(reason: str) -> None:
         "--dedup-key", "nas-ops-remote-tos-alert",
         "--desc", f"Watchdog đã dừng retry theo ToS: {reason}",
     ]
-    subprocess.run(cmd, capture_output=True, timeout=15)
+    subprocess.run(cmd, capture_output=True, timeout=15, check=False)
