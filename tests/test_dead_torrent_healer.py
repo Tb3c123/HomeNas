@@ -70,6 +70,25 @@ class DeadTorrentHealerTests(unittest.TestCase):
             self.assertEqual(len(m_deep), 1)
             self.assertIn("⏳ [MEDIA SLOW >2H] 'Deep.Movie.2026'", m_deep[0])
 
+    def test_healer_deletes_orphan_stuck_metadl_after_reannounce(self) -> None:
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+            tpath = pathlib.Path(tmp)
+            state_file, thermal_file = tpath / "healer.json", tpath / "thermal.json"
+            thermal_file.write_text(json.dumps({"thermal_paused": False}), encoding="utf-8")
+            torrents = [{"hash": "h_meta", "name": "Orphan.Meta.2026", "state": "metaDL", "progress": 0.0, "dlspeed": 0, "num_seeds": 0, "num_complete": 0}]
+            deleted: list[str] = []
+            healer = DeadTorrentHealer(
+                state_file=state_file, thermal_state_file=thermal_file, dead_sec=1200,
+                qbit_fetcher=lambda: torrents, reannouncer=lambda h: True,
+                arr_replacer=lambda h: None, qbit_deleter=lambda h: deleted.append(h) or True,
+            )
+            self.assertEqual(healer.run_heal_cycle(now_ts=1000), [])
+            self.assertEqual(healer.run_heal_cycle(now_ts=2300), [])
+            msgs = healer.run_heal_cycle(now_ts=3000)
+            self.assertEqual(deleted, ["h_meta"])
+            self.assertEqual(len(msgs), 1)
+            self.assertIn("🧹 [MEDIA META-CLEANUP]", msgs[0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,10 +1,3 @@
 # Dự án dùng dòng dài do trần 150 dòng/file
 line-length = 150
 cache-dir = "/tmp/.ruff_cache"
-
-[lint.per-file-ignores]
-# Gói import vào nhiều dòng sẽ làm file vượt trần 150 dòng
-"shared/tools/project_loader/cli_bridge.py" = ["I001"]
-"tools/media_ops/arr_monitor.py" = ["I001"]
-# File đang được sửa dở bởi người khác: không đụng vào, chỉ miễn lint import
-"tools/media_ops/dead_torrent_healer.py" = ["I001", "UP035"]
