@@ -7,7 +7,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from shared.tools.cli_dispatch import adapters, cascade_bridge, conversations, task_guard
+from shared.tools.cli_dispatch import adapters, cascade_bridge, conversations, session_report, task_guard
 from shared.tools.cli_dispatch.plugins import temporary_plugins
 from shared.tools.cli_dispatch.registry import DEFAULT_WORKSPACE_ROOT, resolve_project
 from shared.tools.run_state.store import DEFAULT_RUNS_DIR, append_step, save_artifact
@@ -68,8 +68,8 @@ def _run_once(
                     status, summary = "FAILED", _summarize_output(proc.stderr or proc.stdout or f"exit={proc.returncode}")
             except subprocess.TimeoutExpired as exc:
                 status, raw_out, summary = "TIMEOUT", f"Timeout after {timeout}s: {exc}", f"Timed out after {timeout}s (fail-fast)."
-        if backend == "agy" and not cid and status == "DONE":
-            cid = conversations.record_new_conversation(state_base, role, before_ids, agy_bin=bin_path)
+        if backend == "agy" and not cid:
+            cid = session_report.record_new(state_base, proj, role, before_ids, agy_bin=bin_path)
     art = save_artifact(task_id, f"{backend}-{role}-{int(time.time())}", raw_out, base_dir=state_base)
     append_step(task_id, step=depth + 1, action=f"dispatch:{backend}:{proj['id']}:{role}", status=status.lower(), ref=art["ref"], note=summary, base_dir=state_base)
     icon = {"DONE": "✅", "BUSY": "⏳", "RATE_LIMITED": "⏳", "TIMEOUT": "⏱️"}.get(status, "❌")
@@ -131,15 +131,17 @@ def dispatch_async(
         return _blocked_reply(project, role)
     proj = resolve_project(project, workspace_root=workspace_root)
     b_name, b_path = adapters.resolve_backend_candidates(backend, agy_bin=agy_bin, stage=stage)[0]
-    cid, busy = conversations.pick_conversation(proj, role, b_path, conversation_id, new_session) if b_name == "agy" else (conversation_id, None)
-    if busy:
-        return busy
     proj_dir = pathlib.Path(proj["dir"])
     state_base = runs_dir or (proj_dir / DEFAULT_RUNS_DIR)
+    cid, busy = conversations.pick_conversation(proj, role, b_path, conversation_id, new_session, state_base=state_base) if b_name == "agy" else (conversation_id, None)
+    if busy:
+        return busy
     out_dir = state_base / task_id / "artifacts"
     out_dir.mkdir(parents=True, exist_ok=True)
     log_file = out_dir / f"{b_name}-{role}-async.txt"
     cmd = adapters.build_backend_cmd(b_name, b_path, proj["name"], role, task_id, prompt, model, effort, tier, cid)
+    if b_name == "agy" and not cid:
+        cmd = session_report.wrap_cmd(cmd, state_base, proj, role, {c["id"] for c in conversations.list_conversations(agy_bin=b_path)}, b_path)
     env = dict(os.environ, **{DEPTH_ENV_VAR: str(depth + 1), "PYTHONDONTWRITEBYTECODE": "1"})
     with log_file.open("w", encoding="utf-8") as fp:
         proc = subprocess.Popen(cmd, cwd=str(proj_dir), env=env, stdout=fp, stderr=subprocess.STDOUT, start_new_session=True)

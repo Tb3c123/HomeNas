@@ -79,16 +79,6 @@ def save_conversation_id(state_base: pathlib.Path | None, role: str, cid: str) -
     (state_base / "conversations.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
-def record_new_conversation(
-    state_base: pathlib.Path | None, role: str, before_ids: set[str], agy_bin: str = "agy",
-) -> str | None:
-    for conv in list_conversations(agy_bin=agy_bin):
-        if conv["id"] not in before_ids:
-            save_conversation_id(state_base, role, conv["id"])
-            return conv["id"]
-    return None
-
-
 def resolve_conversation(
     proj: dict[str, Any], role: str, agy_bin: str = "agy", state_base: pathlib.Path | None = None,
 ) -> dict[str, str] | None:
