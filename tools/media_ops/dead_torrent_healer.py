@@ -4,11 +4,10 @@ import json
 import os
 import pathlib
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable
 from typing import Any
 
+from tools.media_ops.arr_queue import ArrUnverifiedError, arr_blocklist_and_replace
 from tools.media_ops.media_watcher import is_thermal_paused
 from tools.media_ops.qbit_client import fetch_qbit_torrents, qbit_post
 from tools.nas_ops.policy import DEFAULT_THERMAL_FLAG
@@ -26,27 +25,6 @@ def qbit_reannounce_and_boost(torrent_hash: str, qbit_url: str | None = None, ti
 
 def qbit_delete_torrent(torrent_hash: str, qbit_url: str | None = None, timeout: int = 4) -> bool:
     return bool(torrent_hash) and qbit_post([("/api/v2/torrents/delete", {"hashes": torrent_hash, "deleteFiles": "true"})], qbit_url, timeout)
-
-
-def arr_blocklist_and_replace(torrent_hash: str, timeout: int = 6) -> str | None:
-    target = torrent_hash.strip().upper()
-    for label, env_u, env_k in (("Radarr", "RADARR_URL", "RADARR_API_KEY"), ("Sonarr", "SONARR_URL", "SONARR_API_KEY")):
-        base, key = os.environ.get(env_u, "").rstrip("/"), os.environ.get(env_k, "")
-        if not base or not key or key.startswith("replace_with_"):
-            continue
-        headers = {"X-Api-Key": key}
-        try:
-            with urllib.request.urlopen(urllib.request.Request(f"{base}/api/v3/queue?page=1&pageSize=200", headers=headers), timeout=timeout) as resp:
-                records = json.loads(resp.read().decode("utf-8")).get("records", [])
-            for item in records:
-                if str(item.get("downloadId") or "").strip().upper() == target and item.get("id") is not None:
-                    del_url = f"{base}/api/v3/queue/{item['id']}?removeFromClient=true&blocklist=true&skipRedownload=false"
-                    with urllib.request.urlopen(urllib.request.Request(del_url, headers=headers, method="DELETE"), timeout=timeout) as dresp:
-                        if dresp.status in (200, 202, 204):
-                            return label
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
-            continue
-    return None
 
 
 class DeadTorrentHealer:
@@ -122,7 +100,13 @@ class DeadTorrentHealer:
                     self.reannouncer(h)
                     entry["reannounced"] = True
                 else:
-                    arr_name = self.arr_replacer(h)
+                    try:
+                        arr_name = self.arr_replacer(h)
+                    except ArrUnverifiedError as exc:  # giữ torrent, thử lại ở chu kỳ sau
+                        if not entry.get("unverified"):
+                            messages.append(f"⚠️ [MEDIA UNVERIFIED] Chưa kiểm tra được '{name}' với {exc}. Giữ nguyên torrent, sẽ tự thử lại.")
+                        entry["unverified"] = True
+                        continue
                     entry["replaced"] = True
                     if arr_name:
                         messages.append(f"♻️ [MEDIA AUTO-REPLACE] Đã gỡ & blocklist torrent chết seed '{name}' ({prog*100:.1f}%, 0 seed) qua {arr_name} để tự tìm bản thay thế.")
