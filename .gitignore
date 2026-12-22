@@ -26,3 +26,4 @@ __pycache__/
 # Cấu hình máy riêng (tên máy, ổ đĩa), mẫu ở HOST.example.md
 /shared/memory/HOST.md
 *.bak
+/shared/bin/

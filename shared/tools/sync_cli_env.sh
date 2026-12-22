@@ -21,4 +21,10 @@ link "$HOME/.gemini/GEMINI.md"
 if [ "$WS" = /mnt/disk1/Workspace ] && [ -f "$WS/shared/git/gitconfig" ]; then
     bash "$WS/shared/tools/git_setup.sh"
 fi
+# ruff dùng chung (file chạy độc lập tại shared/bin), cache ra /tmp
+if [ -x "$WS/shared/bin/ruff" ]; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sfn "$WS/shared/bin/ruff" "$HOME/.local/bin/ruff"
+    echo "OK $HOME/.local/bin/ruff"
+fi
 exit "$status"
