@@ -6,8 +6,9 @@ import stat
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from shared.tools.cli_dispatch import dispatch_call
+from shared.tools.cli_dispatch import cascade_bridge, dispatch_call
 from shared.tools.cli_dispatch.adapters import build_backend_cmd, build_review_context
 from shared.tools.cli_dispatch.freshness import check_cli_flags, check_tos_ttl
 
@@ -24,6 +25,7 @@ class MultiCliDispatchTests(unittest.TestCase):
         x_res = build_backend_cmd("codex", "codex", "OmniChat", "lead", "t1", "Hi", conversation_id="cx1")
         self.assertEqual(x_res[:4], ["codex", "exec", "resume", "cx1"])
 
+    @patch.object(cascade_bridge, "should_use_cascade", new=lambda *_a, **_k: False)
     def test_stage_routing_and_429_failover(self) -> None:
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             ws = pathlib.Path(tmp)
@@ -89,7 +91,6 @@ class MultiCliDispatchTests(unittest.TestCase):
         import json
         import os
         import threading
-        from unittest.mock import patch
 
         received: list[tuple[str, dict[str, object]]] = []
 

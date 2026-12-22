@@ -4,12 +4,17 @@ import pathlib
 import stat
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from shared.tools.cli_dispatch import dispatch_call
+from shared.tools.cli_dispatch import cascade_bridge, dispatch_call
 from shared.tools.project_loader.loader import load_project_manifest
 
 
 class PluginScopeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        patch.object(cascade_bridge, "should_use_cascade", return_value=False).start()
+        self.addCleanup(patch.stopall)
+
     def test_dispatch_temporarily_enables_and_disables_project_plugins(self) -> None:
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             ws = pathlib.Path(tmp)
