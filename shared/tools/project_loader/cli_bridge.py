@@ -16,7 +16,12 @@ if _REPO_ROOT not in sys.path:  # gọi thẳng script (vd từ Cascade) mà kh�
     sys.path.insert(0, _REPO_ROOT)
 
 from shared.tools.project_loader.cli_templates import (
-    CORE_RULE, MCP_CATALOG, SHARED, VERIFY_WORKFLOW, _build_mcp_servers, _render_codex_toml,
+    CORE_RULE,
+    MCP_CATALOG,
+    SHARED,
+    VERIFY_WORKFLOW,
+    _build_mcp_servers,
+    _render_codex_toml,
 )
 from shared.tools.project_loader.loader import load_project_manifest
 
@@ -116,14 +121,11 @@ def project_dirs(workspace_root: pathlib.Path) -> list[pathlib.Path]:
     """Mọi dự án: mã Cascade ở cascade/app trước, rồi các thư mục có project.yaml; bỏ liên kết trùng."""
     if not workspace_root.is_dir():
         return []
-    seen: set[pathlib.Path] = set()
-    out: list[pathlib.Path] = []
+    out: dict[pathlib.Path, pathlib.Path] = {}
     for entry in [workspace_root / "cascade" / "app", *sorted(workspace_root.iterdir())]:
-        if not entry.is_dir() or not (entry / "project.yaml").is_file() or entry.resolve() in seen:
-            continue
-        seen.add(entry.resolve())
-        out.append(entry)
-    return out
+        if entry.is_dir() and (entry / "project.yaml").is_file():
+            out.setdefault(entry.resolve(), entry)
+    return list(out.values())
 
 
 def sync_workspace(workspace_root: pathlib.Path, check: bool = False) -> list[dict[str, Any]]:
@@ -136,10 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sync-all")
     parser.add_argument("--check", action="store_true", help="chỉ liệt kê tệp lệch, không ghi")
     args = parser.parse_args(argv)
-    if args.sync_all:
-        out: Any = sync_workspace(pathlib.Path(args.sync_all), check=args.check)
-    else:
-        out = ensure_cli_bridge(pathlib.Path(args.project_dir), check=args.check)
+    out: Any = sync_workspace(pathlib.Path(args.sync_all), check=args.check) if args.sync_all else ensure_cli_bridge(pathlib.Path(args.project_dir), check=args.check)
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
 

@@ -1,9 +1,16 @@
 """0-Token 24/7 Live Media Monitor (qBittorrent + Bazarr Read-Only Poller & Daily Digest)."""
 
-import http.cookiejar, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
-from typing import Any
+import json
+import os
+import pathlib
+import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable
+from typing import Any
+
 from tools.media_ops.media_watcher import is_thermal_paused
+from tools.media_ops.qbit_client import fetch_qbit_torrents
 from tools.nas_ops.policy import DEFAULT_THERMAL_FLAG
 
 DEFAULT_MEDIA_STATE = pathlib.Path("/tmp/homenas_media_monitor.json")
@@ -11,21 +18,6 @@ DONE_STATES = {"uploading", "stalledup", "pausedup", "stoppedup", "queuedup", "c
 ACTIVE_DL_STATES = {"downloading", "forceddl", "metadl", "allocating", "checkingdl"}
 STALLED_STATES = {"stalleddl", "error", "missingfiles"}
 SLOW_SPEED_BYTES, RECOVERY_SPEED_BYTES = 50 * 1024, 100 * 1024
-
-
-def fetch_qbit_torrents(qbit_url: str | None = None, user: str | None = None, password: str | None = None, timeout: int = 4) -> list[dict[str, Any]] | None:
-    base = (qbit_url or os.environ.get("QBIT_URL", "")).rstrip("/")
-    if not base:
-        return None
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-    try:
-        u, p = (user if user is not None else os.environ.get("QBIT_USER", "admin")), (password if password is not None else os.environ.get("QBIT_PASS", ""))
-        if p and p != "replace_with_qbit_password":
-            opener.open(urllib.request.Request(f"{base}/api/v2/auth/login", data=urllib.parse.urlencode({"username": u, "password": p}).encode()), timeout=timeout)
-        with opener.open(urllib.request.Request(f"{base}/api/v2/torrents/info"), timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
-        return None
 
 
 def fetch_bazarr_wanted_count(bazarr_url: str | None = None, api_key: str | None = None, timeout: int = 4) -> int | None:
