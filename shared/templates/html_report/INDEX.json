@@ -1,6 +1,20 @@
 {
   "templates": [
     {
+      "id": "before_after",
+      "kind": "so-sánh",
+      "use_when": "Phát hành hoặc đổi giao diện: Trước → Sau, mockup và bảng delta",
+      "file": "own/before_after.html",
+      "added": "2026-12-23"
+    },
+    {
+      "id": "dashboard",
+      "kind": "dashboard",
+      "use_when": "Theo dõi số liệu: KPI, donut, bar ngang, sparkline; chỉ ghi số thật",
+      "file": "own/dashboard.html",
+      "added": "2026-12-23"
+    },
+    {
       "id": "decision",
       "kind": "quyết-định",
       "use_when": "Người đọc phải chọn một phương án",
@@ -15,6 +29,13 @@
       "added": "2026-12-17"
     },
     {
+      "id": "scorecard",
+      "kind": "kiểm-định",
+      "use_when": "Kiểm định, review: điểm, độ phủ test, tiêu chí đạt và chưa đạt",
+      "file": "own/scorecard.html",
+      "added": "2026-12-23"
+    },
+    {
       "id": "stages",
       "kind": "kế-hoạch",
       "use_when": "Kế hoạch hoặc tiến độ chia giai đoạn. PO thích kiểu này (17/12): ưu tiên cho .ai/PLAN.html; ô số chỉ ghi số thật",
@@ -27,6 +48,13 @@
       "use_when": "Giải thích nguyên nhân, sự cố, kết quả điều tra",
       "file": "own/story.html",
       "added": "2026-12-17"
+    },
+    {
+      "id": "timeline",
+      "kind": "sự-cố",
+      "use_when": "Sửa lỗi, sự cố: dòng thời gian, nguyên nhân gốc, cách sửa, phòng ngừa",
+      "file": "own/timeline.html",
+      "added": "2026-12-23"
     }
   ]
 }

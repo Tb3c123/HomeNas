@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- report-meta: tpl=timeline accent=#e11d48 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sự cố: biểu mẫu đăng ký ngừng gửi 42 phút</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f4,#17110f);--fg:light-dark(#271a18,#f4e9e6);--dim:light-dark(#735c58,#b7a29e);--line:light-dark(#e8d9d4,#3d2d2a);--a:#e11d48;--at:light-dark(#be123c,#fb7185);--fix:light-dark(#166534,#86efac);--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 14px;background:var(--bg);color:var(--fg);font:15px/1.65 Charter,Georgia,serif}
+main{max-width:40rem;margin:0 auto}
+h1{font-size:1.5rem;line-height:1.28;margin:4px 0 8px}
+h2{font-size:1.1rem;margin:26px 0 12px;border-bottom:3px double var(--line);padding-bottom:4px}
+p{margin:0}
+.stamp{color:var(--at);font:700 .72rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.12em}
+.lead{color:var(--dim)}
+ol{list-style:none;margin:0;padding:0}
+li{position:relative;padding:0 0 18px 26px;border-left:2px solid var(--line);margin-left:7px}
+li:last-child{border-left-color:transparent;padding-bottom:0}
+li::before{content:"";position:absolute;left:-8px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--a)}
+li.done::before{background:var(--fix);border-color:var(--fix)}
+time{display:block;font:600 .78rem/1.6 var(--mono);color:var(--dim)}
+li b{display:block}
+.cause{margin-top:6px;padding:10px 12px;border-left:4px solid var(--a);background:light-dark(#fdecef,#2d171b)}
+dl{margin:0;display:grid;gap:12px}
+dt{font:700 .75rem/1.5 var(--mono);text-transform:uppercase;color:var(--at)}
+dd{margin:0}
+dt.fix{color:var(--fix)}
+code{font:.85em var(--mono);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<span class="stamp">Báo cáo sự cố · dữ liệu giả</span>
+<h1>Đăng ký ngừng gửi 42 phút vì chứng chỉ thử hết hạn; đã khôi phục, không mất dữ liệu</h1>
+<p class="lead">Khoảng 30 người phải bấm gửi lại. Không ai cần đổi mật khẩu.</p>
+<h2>Diễn biến</h2>
+<ol>
+<li>
+<time datetime="09:05">09:05</time>
+<b>Biểu mẫu bắt đầu báo lỗi</b>
+Người dùng thấy thông báo “Không gửi được”.
+</li>
+<li>
+<time datetime="09:19">09:19</time>
+<b>Cảnh báo tới người trực</b>
+Trễ 14 phút vì ngưỡng cảnh báo đặt quá cao.
+</li>
+<li>
+<time datetime="09:31">09:31</time>
+<b>Tìm ra nguyên nhân gốc</b>
+<div class="cause">Chứng chỉ của dịch vụ gửi thư đã hết hạn. Không có lịch nhắc gia hạn.</div>
+</li>
+<li class="done">
+<time datetime="09:47">09:47</time>
+<b>Khôi phục</b>
+Cấp chứng chỉ mới, gửi thử thành công 5 lần.
+</li>
+</ol>
+<h2>Sau sự cố</h2>
+<dl>
+<div><dt>Nguyên nhân gốc</dt><dd>Gia hạn làm bằng tay và không ai được giao.</dd></div>
+<div><dt class="fix">Cách sửa</dt><dd>Thay chứng chỉ, bật tự gia hạn bằng tác vụ <code>renew-certificate</code>.</dd></div>
+<div><dt class="fix">Phòng ngừa</dt><dd>Cảnh báo trước hạn 14 ngày; hạ ngưỡng lỗi xuống 3 lần liên tiếp.</dd></div>
+</dl>
+</main>
+</body>
+</html>

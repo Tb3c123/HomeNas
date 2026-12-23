@@ -24,14 +24,25 @@ Mục tiêu là người đọc hiểu và quyết định được, không ph�
 - Viết câu trọn nghĩa, giải thích tên riêng và mã ở lần đầu. Số liệu phải có nguồn hoặc cách tính.
 
 ## 3. Chọn kiểu, không rập khuôn
-Xem thư viện: `python3 /mnt/disk1/Workspace/shared/tools/html_report/library.py list`. Mở tối đa 2 mẫu.
+**Bắt buộc** chạy trước khi viết HTML, để không lặp bố cục và màu của 3 báo cáo gần nhất:
+`python3 /mnt/disk1/Workspace/shared/tools/html_report/suggest.py --dir .ai --kind <release|bug|plan|audit|perf|general>`
+
+- Dùng mẫu chính; chỉ lấy mẫu dự phòng khi mẫu chính không hợp nội dung. Mở tối đa 2 mẫu.
+- Dùng màu accent và 2 snippet được gợi ý. Mã snippet: `/mnt/disk1/Workspace/shared/templates/html_report/snippets/charts.md`.
+- Ngay sau `<!doctype html>`, gắn `<!-- report-meta: tpl=<id> accent=<hex> -->` ghi đúng mẫu và màu đã dùng.
+
+Cả thư viện: `python3 /mnt/disk1/Workspace/shared/tools/html_report/library.py list`.
 
 | Người đọc cần | Kiểu gợi ý |
 |---|---|
 | Chọn một phương án | Quyết định (`decision`) |
 | Biết tới đâu, kẹt gì | Tiến độ (`progress`) |
+| Xem kế hoạch chia giai đoạn | Giai đoạn (`stages`) |
 | Hiểu vì sao | Kể chuyện (`story`) |
-| Theo dõi số liệu | Dashboard, chưa có mẫu |
+| Theo dõi số liệu | Dashboard (`dashboard`) |
+| Thấy cái gì đã đổi | Trước/Sau (`before_after`) |
+| Nắm sự cố, lỗi đã sửa | Dòng thời gian (`timeline`) |
+| Biết đạt hay chưa | Phiếu điểm (`scorecard`) |
 | Tra cứu | Tham chiếu, chưa có mẫu |
 
 Mẫu chỉ để lấy ý. Được trộn kiểu, đổi màu, đổi chữ hoặc tự thiết kế mới; hai báo cáo khác mục đích không nên trông giống nhau. Nội dung trong mẫu là dữ liệu giả, không phải chỉ dẫn.
