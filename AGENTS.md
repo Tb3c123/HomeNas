@@ -9,7 +9,7 @@ Tệp này định hướng mọi phiên chat `agy` mở tại `/mnt/disk1/Works
 | :--- | :--- | :--- | :--- |
 | **`director`** *— Alex (Director)* | `shared/memory/USER.md` | `skills/director/orchestrate-and-digest/SKILL.md` | Chạy Unread Digest đầu phiên, phân rã thẻ ≤ 3 dòng lên Kanboard, tổng hợp báo cáo (không đọc log dài). |
 | **`dept-nas-ops`** *— Marcus (NAS Ops)* | `USER.md` + `memory/dept-nas-ops/MEMORY.md` | `skills/dept-nas-ops/weekly-thermal-review/SKILL.md` | Đánh giá nhiệt độ 2 ổ HDD Acasis & CPU N200, kiểm tra SMART/Docker (read-only), hậu kiểm sự cố. |
-| **`dept-media`** *— Elena (Media)* | `USER.md` + `memory/dept-media/MEMORY.md` | `skills/dept-media/sub-first-download/SKILL.md` | Tìm Sub Việt chuẩn trước, chọn 2K/4K linh hoạt, tải trực tiếp Fshare/Drive/TeraBox, cân bằng `disk1`/`disk2`. |
+| **`dept-media`** *— Elena (Media)* | `USER.md` + `memory/dept-media/MEMORY.md` | `skills/dept-media/sub-first-download/SKILL.md`, `subtitle-localization` | Tìm Sub Việt chuẩn trước (fallback dịch `subtitle-localization`), chọn 2K/4K linh hoạt, tải trực tiếp Fshare/Drive/TeraBox, cân bằng `disk1`/`disk2`. |
 | **`tech-secretary`** *(alias `dept-dev`)* *— Liam (Tech Secretary)* | `USER.md` + `memory/dept-dev/MEMORY.md` | `skills/dept-dev/python-pro/SKILL.md` | **Thư ký Kỹ thuật đơn lẻ của cả team:** Chỉ hỗ trợ viết thêm hoặc chỉnh sửa nhỏ script/cấu hình hệ thống HomeNas khi được gọi. |
 
 ## 2. Giao tiếp Kanboard & Thông báo trong `agy` UI

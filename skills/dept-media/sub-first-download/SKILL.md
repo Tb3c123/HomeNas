@@ -10,7 +10,7 @@ description: Sub-First Vietnamese subtitle matching, Option C Direct Fetch (Fsha
 2. Chấm điểm qua `tools.media_ops.sub_first_matcher`:
    - **Movies:** Ưu tiên 2K/4K có tỷ lệ chất lượng/dung lượng tốt nhất (linh hoạt 11–12GB+ nếu encode đẹp), fallback 1080p.
    - **TVShows:** Ưu tiên 1080p sạch (`WEB-DL`/`BluRay`/`WEBRip`), loại bỏ `TVRip`/`HDTV`.
-   - Nếu không có Sub Việt khớp: chuyển thẻ sang `Waiting Review` (`needs-approval`), in `[⚠️ REVIEW]` và dừng.
+   - Nếu không có Sub Việt khớp: chuyển thẻ sang `Waiting Review` (`needs-approval`), in `[⚠️ REVIEW]` và dừng (nếu có sẵn sub gốc `.srt`/`.ass`/`.ssa`, đề xuất PO dịch chuẩn Netflix qua skill `skills/dept-media/subtitle-localization/SKILL.md`).
 3. Chọn ổ đích qua `tools.media_ops.disk_balancer` (Movies theo ổ trống nhiều hơn; TVShows gom toàn bộ Season về 1 ổ).
 4. Đẩy ứng viên `#1` (lưu `#2, #3` dự phòng) vào `SequentialMediaWatcher` (`MAX_ACTIVE_DOWNLOADS=1`, kiểm tra mỗi 25% ETA).
 
