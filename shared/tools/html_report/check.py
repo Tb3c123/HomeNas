@@ -34,7 +34,12 @@ class _Page(HTMLParser):
         self.lang = self.lang or (tag == "html" and bool(a.get("lang")))
         self.viewport = self.viewport or (tag == "meta" and a.get("name") == "viewport")
         target = a.get(FETCHING.get(tag, ""), "")
-        if target and not target.startswith(("data:", "#")):
+        local_img = (
+            tag == "img" and target and "://" not in target
+            and not target.startswith(("/", ".."))
+            and target.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"))
+        )
+        if target and not target.startswith(("data:", "#")) and not local_img:
             self.errors.append(f"<{tag}> tải tệp ngoài: {target[:80]}")
         if tag == "a" and a.get("href", "").startswith("#"):
             self.errors.append("liên kết '#...' không chạy trong iframe srcdoc; dùng nút gọi scrollIntoView()")

@@ -118,7 +118,7 @@ def scaffold_project(
         f"- **Định danh Dự án:** `{slug.lower()}` (`{name}`) — Bộ nhớ riêng: `./memory/MEMORY.md`.\n"
         f"- **Triage Gate Bắt buộc (`.agents/workflows/triage.md`):** Dự án/tính năng mới phải chốt `.ai/ASSESS.md` (`GO`) trước `.ai/PLAN.md`; sửa lỗi phải tái hiện trước và chốt `VERIFIED | PARTIAL | FAILED`.\n"
         f"- **Đánh giá Plugin khi Khởi động:** Lead tự đánh giá quy mô để đề xuất PO bật hoặc bỏ qua `agy plugin install https://github.com/obra/superpowers` (chỉ bật cho dự án lớn, giữ nhẹ ngữ cảnh) và chỉ gợi ý `scenario-labs/skills` nếu làm Game/3D/AI Media.\n"
-        f"- **Hệ thống Thiết kế (`DESIGN.md`):** Nếu có `./DESIGN.md` tại gốc dự án, `dev-ux-ui`/`dev-frontend` bắt buộc đọc và bám sát trước khi dựng Prototype/UI (dùng skill `design-md-system`).\n"
+        f"- **Hệ thống Thiết kế (`DESIGN.md` & Cổng UI):** Trước khi code UI mới, đọc `./DESIGN.md`, tạo mockup (`mcp-stitch` hoặc prototype HTML) kèm `.ai/PLAN-*.html` chờ PO duyệt; xong UI phải chụp ảnh thực tế (Playwright) nhúng vào `.ai/REPORT-*.html`.\n"
         f"- **Bảng Kanboard riêng:** Project `#{kb_pid}` (`docker exec homenas-watchdog python3 -m shared.tools.kanboard_client.cli --project-id {kb_pid} ... --author dept-dev`).\n"
         f"- **Tự học Hermes (`💾 Memory`):** `python3 /mnt/disk1/Workspace/shared/tools/memory_manager/cli.py add --dept {slug.lower()} --fact \"...\"`.\n",
         encoding="utf-8",
